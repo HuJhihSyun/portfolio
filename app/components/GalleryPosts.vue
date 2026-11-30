@@ -3,6 +3,8 @@
   import gsap from 'gsap'
   import type { GalleryItem } from '#shared/gallery'
   import { SOCIAL_LINKS } from '#shared/profile'
+  import sceneVideo1 from '~/assets/videos/gallery-video-1.webm'
+  import sceneVideo2 from '~/assets/videos/gallery-video-2.webm'
 
   /**
    * GalleryPosts：Gallery 頁的 Instagram 貼文區，整段由頁面捲動驅動（同首頁，捲動補間由 gallery.vue 的主 timeline 透過 addTo() 接入）。
@@ -38,18 +40,18 @@
     tag: 'IG'
   }
 
-  // 展開後的滿版大圖與說明（假資料，之後替換）：第一張由翻牌的主圖展開；之後每張依序傾斜滑入、取代前一張。
-  // image 建議 16:9、至少 1920×1080；第二張起可加 video（MP4，靜音循環播放，image 當封面）
-  type Scene = { image: string; video?: string; index: string; label: string; text: string }
+  // 展開後的滿版大圖與說明：第一張由翻牌的主圖展開；之後每張依序傾斜滑入、取代前一張。
+  // 每張放 video（靜音、循環播放，出現在畫面上才播）或 image（建議 16:9、至少 1920×1080）；兩者都有時 image 當影片封面
+  type Scene = { image?: string; video?: string; index: string; label: string; text: string }
   const SCENES: Scene[] = [
     {
-      image: 'https://picsum.photos/seed/syun-scene/1920/1200',
+      video: sceneVideo1,
       index: '002',
       label: 'Behind the lens',
       text: 'Every frame starts as a feeling — a move, a street corner, a line of code worth keeping. This is where the stories behind the posts live.'
     },
     {
-      image: 'https://picsum.photos/seed/syun-scene-2/1920/1200',
+      video: sceneVideo2,
       index: '003',
       label: 'On the floor',
       text: 'Breaking taught me rhythm long before code did — every freeze, every drop, a moment worth holding onto.'
@@ -158,6 +160,17 @@
   const mainTint = ref<HTMLElement | null>(null)
   const slideEls = ref<HTMLElement[]>([])
   const slideMedia = ref<HTMLElement[]>([])
+  const tileVideos: (HTMLVideoElement | null)[] = [] // 第一張大圖（三個圖框）的影片
+  const sceneTime = ref<HTMLElement | null>(null) // HUD 的影片時間碼
+
+  // HUD 時間碼：只顯示目前這張大圖的影片進度（直接改文字，不經 Vue 響應式）
+  const mmss = (sec: number) =>
+    `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
+  const onSceneTime = (index: number, e: Event) => {
+    if (index !== sceneIndex.value || !sceneTime.value) return
+    const video = e.target as HTMLVideoElement
+    sceneTime.value.textContent = `${mmss(video.currentTime)} / ${mmss(video.duration || 0)}`
+  }
   const slideTints = ref<HTMLElement[]>([])
   const sceneIndex = ref(0) // 目前顯示的大圖（說明文字跟著切換）
   const scene = computed(() => SCENES[sceneIndex.value]!)
@@ -322,6 +335,7 @@
   // captionAt = 說明浮現、leaveAt = 開始換下一張（最後一張為 Infinity）
   type SceneTime = { switchAt: number; enterAt: number; captionAt: number; leaveAt: number }
   let sceneTimes: SceneTime[] = []
+  let tilesAt = Infinity // 第一張大圖的三個圖框翻出的時間點（build 時設定）
   let collapseStart = Infinity // 卡片開始收合的時間點：之後停止播放影片
 
   const posAt = (time: number) => gsap.utils.clamp(0, Math.max(0, total.value - 1), (time - browseAt) / CARD)
@@ -343,6 +357,7 @@
     const expandAt = spreadAt + SPREAD
     const firstCaptionAt = expandAt + EXPAND
     const tiles = tileEls.value
+    tilesAt = flipInAt
 
     // 三張圖的起始狀態先套好（聚在中央、轉成側面），翻牌那一刻才顯示，避免顯示的瞬間還沒套上位置 / 角度。
     // 寫在主 timeline 的起點（而非 gsap.set）：ScrollTrigger 重新量測時會還原 / 重播 timeline，狀態才不會被清掉
@@ -424,14 +439,14 @@
     })
 
     tl
-      // 主圖展開時圖片同時微微拉遠（1.15 → 1），增加景深；下方壓暗供說明文字閱讀
+      // 主圖展開時圖片同時微微拉遠（1.15 → 1），增加景深；上方壓暗供頂列與 HUD 閱讀
       .fromTo(sceneImg.value, { scale: 1.15 }, { scale: 1, duration: SPREAD + EXPAND, ease: 'power2.out' }, spreadAt)
       .fromTo(sceneShade.value, { autoAlpha: 0 }, { autoAlpha: 1, duration: EXPAND * 0.6 }, expandAt + EXPAND * 0.4)
       // 6. 說明文字浮現
       .fromTo(
         sceneCaption.value,
-        { autoAlpha: 0, y: 24 },
-        { autoAlpha: 1, y: 0, duration: CAPTION, ease: 'power2.out' },
+        { autoAlpha: 0, x: -16 },
+        { autoAlpha: 1, x: 0, duration: CAPTION, ease: 'power2.out' },
         firstCaptionAt
       )
 
@@ -449,8 +464,8 @@
       if (!el) return
       tl.fromTo(
         sceneCaption.value,
-        { autoAlpha: 1, y: 0 },
-        { autoAlpha: 0, y: -16, duration: 0.3, ease: 'power1.in', immediateRender: false },
+        { autoAlpha: 1, x: 0 },
+        { autoAlpha: 0, x: -16, duration: 0.3, ease: 'power1.in', immediateRender: false },
         at
       )
         .fromTo(sceneShade.value, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, immediateRender: false }, at)
@@ -535,8 +550,8 @@
         )
         .fromTo(
           sceneCaption.value,
-          { autoAlpha: 0, y: 24 },
-          { autoAlpha: 1, y: 0, duration: CAPTION, ease: 'power2.out', immediateRender: false },
+          { autoAlpha: 0, x: -16 },
+          { autoAlpha: 1, x: 0, duration: CAPTION, ease: 'power2.out', immediateRender: false },
           captionAt
         )
     })
@@ -558,13 +573,24 @@
 
   // 捲動時由父層呼叫：依時間推算目前卡片（純計算，不依賴補間的回呼）、切換說明文字的解碼
   let sceneShown = false
-  let sceneVideoAt = -1 // 正在播放影片的大圖（-1 = 無）
-  const syncSceneVideo = (index: number) => {
-    if (index === sceneVideoAt) return
-    sceneVideoAt = index
+  let playingScenes = '' // 正在播放影片的大圖索引（以逗號串接，用來判斷有沒有變化；0 = 第一張的三個圖框）
+  const syncSceneVideo = (indices: number[]) => {
+    const key = indices.join(',')
+    if (key === playingScenes) return
+    playingScenes = key
+    const shouldPlay = (index: number) => !reduceMotion && indices.includes(index)
+    // 第一張：三個圖框一起播放，並對齊到主圖框的時間，避免三個窗口畫面不同步
+    const tiles = tileVideos.filter((video): video is HTMLVideoElement => !!video)
+    const main = tiles[tiles.length - 1]
+    tiles.forEach((video) => {
+      if (shouldPlay(0)) {
+        if (main && video !== main && video.paused) video.currentTime = main.currentTime
+        video.play().catch(() => {})
+      } else video.pause()
+    })
     slideMedia.value.forEach((media, i) => {
       if (!(media instanceof HTMLVideoElement)) return
-      if (i + 1 === index && !reduceMotion) media.play().catch(() => {})
+      if (shouldPlay(i + 1)) media.play().catch(() => {})
       else media.pause()
     })
   }
@@ -619,9 +645,14 @@
       sceneShown = showScene
       setScene(showScene ? scene.value.text : '')
     }
-    // 影片大圖：滑入後才播放，滑走後暫停
-    const onScreen = !!t && time >= t.enterAt && time < t.leaveAt + FRAME + LEAVE
-    syncSceneVideo(current > 0 && onScreen ? current : -1)
+    // 影片大圖：在畫面上時才播放（第一張從翻牌出現起、之後每張從滑入起，直到滑走結束）；
+    // 換圖的過程前後兩張都在畫面上，會同時播放
+    const playing: number[] = []
+    sceneTimes.forEach((st, i) => {
+      const shownFrom = i === 0 ? tilesAt : st.enterAt
+      if (time >= shownFrom && time < st.leaveAt + FRAME + LEAVE) playing.push(i)
+    })
+    syncSceneVideo(playing)
   }
 
   // 點擊卡片：兩側卡片 → 捲到該張；中央卡片 → 照常開啟連結
@@ -796,7 +827,26 @@
           class="tile invisible absolute"
         >
           <TechFrame :stroke-width="0" v-bind="corners" class="h-full w-full">
+            <!-- 三個圖框各放一支同樣的影片（翻牌時一起出現，播放時對齊時間，看起來仍是同一個畫面） -->
+            <video
+              v-if="SCENES[0]!.video"
+              :ref="
+                (el) => {
+                  tileVideos[i] = el as HTMLVideoElement | null
+                  if (i === tileCorners.length - 1) sceneImg = el as HTMLElement
+                }
+              "
+              :src="SCENES[0]!.video"
+              :poster="SCENES[0]!.image"
+              class="tile-img"
+              muted
+              loop
+              playsinline
+              :preload="i === tileCorners.length - 1 ? 'auto' : 'metadata'"
+              @timeupdate="i === tileCorners.length - 1 && onSceneTime(0, $event)"
+            ></video>
             <img
+              v-else
               :ref="i === tileCorners.length - 1 ? (el) => (sceneImg = el as HTMLElement) : undefined"
               :src="SCENES[0]!.image"
               alt=""
@@ -827,7 +877,8 @@
               muted
               loop
               playsinline
-              preload="none"
+              :preload="slide.image ? 'none' : 'auto'"
+              @timeupdate="onSceneTime(i + 1, $event)"
             ></video>
             <img
               v-else
@@ -840,16 +891,22 @@
             <span :ref="(el) => (slideTints[i] = el as HTMLElement)" class="scene-tint invisible absolute inset-0"></span>
           </TechFrame>
         </div>
-        <!-- 主圖展開後：壓暗（上方讓 Panel 頂列可讀、下方給說明文字）＋說明文字 -->
+        <!-- 主圖展開後：壓暗（上方讓 Panel 頂列與 HUD 可讀）＋左上角 HUD 說明
+             （影片多半在下方中央有字幕、人物在中央，說明改成靠左上的窄欄，避開兩者） -->
         <span ref="sceneShade" class="scene-shade invisible absolute inset-0"></span>
-        <div
-          ref="sceneCaption"
-          class="scene-caption invisible absolute inset-x-0 bottom-0 px-10 pb-10 text-center text-white md:pb-16"
-        >
-          <p class="dot-caption justify-center">{{ scene.index }} <i></i> {{ scene.label }}</p>
+        <div ref="sceneCaption" class="scene-hud invisible absolute text-white">
+          <div class="hud-head">
+            <span class="hud-index tabular-nums">{{ scene.index }}</span>
+            <span class="hud-rule"></span>
+            <span class="hud-label">{{ scene.label }}</span>
+          </div>
           <p class="scene-text">
             <span class="sr-only">{{ scene.text }}</span>
             <span aria-hidden="true" v-html="sceneOut"></span>
+          </p>
+          <p v-if="scene.video" class="hud-meta" aria-hidden="true">
+            <i class="hud-rec"></i>REC <span ref="sceneTime" class="tabular-nums">00:00 / 00:00</span>
+            <span class="hud-sep">·</span>Muted <span class="hud-sep">·</span>Loop
           </p>
         </div>
       </div>
@@ -1291,31 +1348,121 @@
     background: #0b0b0b;
   }
 
+  /* 壓暗：上方較深（Panel 頂列與左上角 HUD），往下漸淡，底部只留一點讓畫面收邊 */
   .scene-shade {
-    background: linear-gradient(
-      to top,
-      rgb(0 0 0 / 0.75),
-      rgb(0 0 0 / 0.2) 40%,
-      rgb(0 0 0 / 0.15) 70%,
-      rgb(0 0 0 / 0.45)
-    );
+    background:
+      radial-gradient(ellipse 60% 55% at 0% 0%, rgb(0 0 0 / 0.55), transparent 70%),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.08) 35%, rgb(0 0 0 / 0.08) 75%, rgb(0 0 0 / 0.3));
   }
 
-  .scene-caption {
-    text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+  /* ── 左上角 HUD 說明：窄欄、左側實線、右側兩個角標，半透明底＋小範圍模糊 ── */
+  .scene-hud {
+    top: 76px;
+    left: 28px;
+    width: min(22rem, calc(100% - 96px));
+    padding: 14px 18px 12px;
+    border-left: 1px solid rgb(255 255 255 / 0.7);
+    background: rgb(11 11 11 / 0.35);
+    backdrop-filter: blur(8px);
 
-    .dot-caption {
-      display: flex;
-      opacity: 0.85;
+    /* 右上、右下的角標 */
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      width: 8px;
+      height: 8px;
+      border: 0 solid rgb(255 255 255 / 0.7);
+    }
+
+    &::before {
+      top: 0;
+      border-top-width: 1px;
+      border-right-width: 1px;
+    }
+
+    &::after {
+      bottom: 0;
+      border-bottom-width: 1px;
+      border-right-width: 1px;
+    }
+
+    @media (min-width: 768px) {
+      top: 92px;
+      left: 48px;
     }
   }
 
+  .hud-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .hud-index {
+    opacity: 0.6;
+  }
+
+  .hud-rule {
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
   .scene-text {
-    min-height: 3em;
-    max-width: 34rem;
-    margin: 14px auto 0;
-    font-size: clamp(15px, 1.6vw, 22px);
-    line-height: 1.45;
+    min-height: 4.8em; /* 解碼時字數變動，固定高度避免 HUD 跳動 */
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    opacity: 0.92;
+
+    @media (min-width: 768px) {
+      font-size: 14px;
+    }
+  }
+
+  .hud-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 0.5px solid rgb(255 255 255 / 0.2);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .hud-sep {
+    opacity: 0.5;
+  }
+
+  /* 錄影指示燈：緩慢閃爍 */
+  .hud-rec {
+    width: 6px;
+    height: 6px;
+    margin-right: 2px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: hud-rec 1.4s steps(2, jump-none) infinite;
+  }
+
+  @keyframes hud-rec {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hud-rec {
+      animation: none;
+    }
   }
 
   /* ── 底部操作列 ── */

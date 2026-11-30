@@ -34,7 +34,11 @@ export default defineNuxtConfig({
           rel: 'stylesheet',
           href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap'
         },
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
+        // 網站圖示「錯位 S」：SVG 為主，ICO（16 / 32 / 48）給不支援 SVG favicon 的瀏覽器，apple-touch-icon 給 iOS 主畫面
+        // （ICO 標 sizes="32x32"，Chrome 才不會優先選 ICO 而忽略 SVG）
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
       ]
     }
   },

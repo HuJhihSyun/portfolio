@@ -5,7 +5,8 @@
   /**
    * 文章內文渲染器：依 Editor.js 區塊的 type 渲染對應元素（格式見 shared/posts/types.ts）。
    * - 二級標題：上方一條細線、編號 01 / 02…，id 為錨點（目錄用）；捲入畫面時標題解碼一次
-   * - 程式碼：ArticleCodeBlock；成果：深色舞台＋可操作的 demo 元件
+   * - 程式碼：ArticleCodeBlock；完整範例：ArticleCodePen（成果 / HTML / CSS / JS 分頁）；成果：深色舞台＋可操作的 demo 元件
+   * - 內文裡的站內連結（href 以 / 開頭）改用 navigateTo，保留換頁轉場
    * 段落等內文的行內 HTML 來自自己撰寫的文章資料（可信任），以 v-html 渲染。
    */
   const props = defineProps<{ blocks: Block[] }>()
@@ -48,6 +49,16 @@
   })
   onBeforeUnmount(() => observer?.disconnect())
 
+  // 站內連結：攔截點擊改用 navigateTo（另開分頁、按住修飾鍵時照常）
+  const onClick = (e: MouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    const link = (e.target as Element | null)?.closest?.('a')
+    const href = link?.getAttribute('href')
+    if (!link || !href || !href.startsWith('/') || link.target === '_blank') return
+    e.preventDefault()
+    navigateTo(href)
+  }
+
   // demo 名稱 → 元件（resolveComponent 的字串需寫死，Nuxt 才會在編譯時轉成匯入）
   const DEMOS = {
     'text-scramble-basic': resolveComponent('ArticleDemoTextScrambleBasic'),
@@ -58,7 +69,7 @@
 </script>
 
 <template>
-  <div ref="root" class="article-blocks">
+  <div ref="root" class="article-blocks" @click="onClick">
     <template v-for="block in blocks" :key="block.id">
       <!-- 標題 -->
       <h2
@@ -138,6 +149,9 @@
 
       <!-- 分隔線 -->
       <hr v-else-if="block.type === 'delimiter'" class="b-hr" />
+
+      <!-- 完整範例（成果 / HTML / CSS / JS） -->
+      <ArticleCodePen v-else-if="block.type === 'codepen'" :data="block.data" />
 
       <!-- 成果（可操作的 demo） -->
       <figure v-else-if="block.type === 'demo'" class="b-demo">

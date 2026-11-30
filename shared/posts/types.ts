@@ -61,6 +61,11 @@ export interface DemoBlock {
   data: { component: 'text-scramble-basic' | 'text-scramble-hover' | 'text-scramble-playground'; caption?: string }
 }
 
+export interface CodePenBlock {
+  type: 'codepen' // 自訂：完整範例（成果 / HTML / CSS / JS 分頁＋「在 CodePen 開啟」），成果分頁直接執行同一份程式碼
+  data: { title: string; html: string; css: string; js: string; height?: number }
+}
+
 export type Block = { id: string } & (
   | HeaderBlock
   | ParagraphBlock
@@ -72,6 +77,7 @@ export type Block = { id: string } & (
   | ImageBlock
   | DelimiterBlock
   | DemoBlock
+  | CodePenBlock
 )
 
 /** Editor.js 的輸出格式 */
@@ -93,5 +99,8 @@ export interface Post {
   updatedAt?: string
   cover?: { src: string; alt: string }
   status: 'published' | 'draft'
+  // 系列文章（例如「基礎 / 進階」）：同一個 key 的文章依 part 排序，文章頁會顯示系列導覽與上一篇 / 下一篇
+  series?: { key: string; title: string; part: number }
+  level?: 'beginner' | 'intermediate' | 'advanced' // 難度
   content: OutputData
 }

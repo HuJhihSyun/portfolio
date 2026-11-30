@@ -1,5 +1,6 @@
 import type { Block, Post } from './types'
-import { textScramblePost } from './text-scramble'
+import { textScrambleBasicPost } from './text-scramble-basic'
+import { textScrambleAdvancedPost } from './text-scramble-advanced'
 
 export type * from './types'
 
@@ -7,7 +8,7 @@ export type * from './types'
  * 文章清單（目前沒有後台，先以程式檔維護：每篇一個檔案，於此註冊）。
  * 新增文章：在 shared/posts/ 新增一個檔案（格式見 types.ts），再加進 POSTS。
  */
-export const POSTS: Post[] = [textScramblePost]
+export const POSTS: Post[] = [textScrambleBasicPost, textScrambleAdvancedPost]
 
 const published = () => POSTS.filter((post) => post.status === 'published')
 
@@ -35,12 +36,13 @@ const blockText = (block: Block): string => {
 }
 
 /**
- * 閱讀時間（分鐘）：中文約每分鐘 400 字、英文約 200 字；程式碼以每分鐘 25 行計，成果區塊各加 0.5 分鐘
+ * 閱讀時間（分鐘）：中文約每分鐘 400 字、英文約 200 字；程式碼以每分鐘 25 行計，完整範例各加 1 分鐘、成果區塊各加 0.5 分鐘
  */
 export const readingMinutes = (post: Post) => {
   let minutes = 0
   for (const block of post.content.blocks) {
     if (block.type === 'code') minutes += block.data.code.split('\n').length / 25
+    else if (block.type === 'codepen') minutes += 1
     else if (block.type === 'demo') minutes += 0.5
     else {
       const text = blockText(block)
@@ -58,6 +60,25 @@ export const postOutline = (post: Post) =>
   post.content.blocks
     .filter((block) => block.type === 'header' && block.data.level === 2)
     .map((block) => ({ id: block.id, text: plain((block as Extract<Block, { type: 'header' }>).data.text) }))
+
+/** 同系列的文章（依 part 排序）與上一篇 / 下一篇 */
+export const postSeries = (post: Post) => {
+  if (!post.series) return null
+  const items = published()
+    .filter((item) => item.series?.key === post.series!.key)
+    .sort((a, b) => a.series!.part - b.series!.part)
+  const index = items.findIndex((item) => item.slug === post.slug)
+  return {
+    title: post.series.title,
+    part: post.series.part,
+    total: items.length,
+    items: items.map((item) => ({ slug: item.slug, title: item.title, part: item.series!.part })),
+    prev: items[index - 1] ?? null,
+    next: items[index + 1] ?? null
+  }
+}
+
+export const LEVEL_LABEL = { beginner: '入門', intermediate: '進階', advanced: '高級' } as const
 
 /** 列表用的摘要資料 */
 export const postSummaries = () =>

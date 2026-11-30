@@ -170,6 +170,12 @@
   const onOver = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
     const target = e.target as Element | null
+    // iframe（例如文章的 CodePen 成果）裡收不到滑鼠事件：隱藏自訂游標、使用原生游標
+    if (target?.tagName === 'IFRAME') {
+      current = target
+      state.value = 'text'
+      return
+    }
     setTarget(target?.closest?.(TEXT_FIELD) ?? target?.closest?.(INTERACTIVE) ?? null)
   }
 

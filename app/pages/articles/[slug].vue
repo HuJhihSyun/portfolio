@@ -2,7 +2,7 @@
   import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
   import { SITE, displayName } from '#shared/site'
   import { ARTICLE_CHAPTERS } from '#shared/articles'
-  import { getPost, postOutline, readingMinutes, formatDate } from '#shared/posts'
+  import { getPost, postOutline, postSeries, readingMinutes, formatDate, LEVEL_LABEL } from '#shared/posts'
 
   /**
    * 文章內頁：版面參考 kprverse 的 Privacy Policy 頁 —— 白底、左側一欄放文章資訊、中間為內文欄，大段落以細線分隔。
@@ -16,6 +16,7 @@
   if (!post) throw createError({ statusCode: 404, statusMessage: 'Article not found', fatal: true })
 
   const outline = postOutline(post)
+  const series = postSeries(post) // 系列文章：左欄的系列導覽、文末的上一篇 / 下一篇
   const minutes = readingMinutes(post)
   const category = ARTICLE_CHAPTERS.find((chapter) => chapter.key === post.category)
 
@@ -154,7 +155,30 @@
                 <dt>Reading</dt>
                 <dd>{{ minutes }} min</dd>
               </div>
+              <div v-if="post.level">
+                <dt>Level</dt>
+                <dd>{{ LEVEL_LABEL[post.level] }}</dd>
+              </div>
             </dl>
+
+            <!-- 系列導覽 -->
+            <nav v-if="series" class="a-series" aria-label="系列文章">
+              <p class="dot-caption"><i></i>Series · {{ series.part }} / {{ series.total }}</p>
+              <p class="a-series-title">{{ series.title }}</p>
+              <ol>
+                <li v-for="item in series.items" :key="item.slug">
+                  <NuxtLink
+                    :to="`/articles/${item.slug}`"
+                    class="a-series-link"
+                    :class="{ 'is-current': item.slug === post.slug }"
+                    :aria-current="item.slug === post.slug ? 'page' : undefined"
+                  >
+                    <span class="tabular-nums">{{ String(item.part).padStart(2, '0') }}</span
+                    >{{ item.title }}
+                  </NuxtLink>
+                </li>
+              </ol>
+            </nav>
             <ul class="a-tags">
               <li v-for="tag in post.tags" :key="tag">{{ tag }}</li>
             </ul>
@@ -169,7 +193,8 @@
                     :class="{ 'is-active': item.id === activeId }"
                     @click="goToHeading(item.id)"
                   >
-                    <span class="tabular-nums">{{ String(i + 1).padStart(2, '0') }}</span>{{ item.text }}
+                    <span class="tabular-nums">{{ String(i + 1).padStart(2, '0') }}</span
+                    >{{ item.text }}
                   </button>
                 </li>
               </ol>
@@ -192,7 +217,12 @@
                   </h1>
                   <p class="a-excerpt">{{ post.excerpt }}</p>
                   <p class="a-meta-inline dot-caption is-mobile-only">
-                    <i></i>{{ published }} · {{ minutes }} min read
+                    <i></i>{{ published }} · {{ minutes }} min read<template v-if="post.level">
+                      · {{ LEVEL_LABEL[post.level] }}</template
+                    >
+                  </p>
+                  <p v-if="series" class="a-series-inline dot-caption is-mobile-only">
+                    <i></i>系列：{{ series.title }}（{{ series.part }} / {{ series.total }}）
                   </p>
                 </header>
 
@@ -203,6 +233,18 @@
                   <ul class="a-tags">
                     <li v-for="tag in post.tags" :key="tag">{{ tag }}</li>
                   </ul>
+                  <!-- 系列：上一篇 / 下一篇 -->
+                  <nav v-if="series && (series.prev || series.next)" class="a-pager" aria-label="上一篇 / 下一篇">
+                    <NuxtLink v-if="series.prev" :to="`/articles/${series.prev.slug}`" class="a-pager-item is-prev">
+                      <span class="dot-caption"><i></i>← 上一篇</span>
+                      <span class="a-pager-title">{{ series.prev.title }}</span>
+                    </NuxtLink>
+                    <span v-else></span>
+                    <NuxtLink v-if="series.next" :to="`/articles/${series.next.slug}`" class="a-pager-item is-next">
+                      <span class="dot-caption">下一篇 →<i></i></span>
+                      <span class="a-pager-title">{{ series.next.title }}</span>
+                    </NuxtLink>
+                  </nav>
                   <div class="a-foot-nav">
                     <NuxtLink to="/articles" class="link-hover"><span>← All articles</span></NuxtLink>
                     <button type="button" class="link-hover" @click="backToTop"><span>Back to top ↑</span></button>
@@ -306,6 +348,92 @@
     }
   }
 
+  .a-series {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 0.5px solid var(--panel-line);
+
+    ol {
+      margin-top: 10px;
+    }
+  }
+
+  .a-series-title {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .a-series-link {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    opacity: 0.55;
+    transition: opacity 0.3s;
+
+    span {
+      flex-shrink: 0;
+      font-size: 10px;
+      line-height: 1.8;
+    }
+
+    &:hover {
+      opacity: 0.85;
+    }
+
+    &.is-current {
+      font-weight: 700;
+      opacity: 1;
+    }
+  }
+
+  .a-series-inline {
+    margin-top: 8px;
+  }
+
+  /* 文末的上一篇 / 下一篇：兩格，細框 */
+  .a-pager {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 40px;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .a-pager-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    border: 0.5px solid var(--panel-line);
+    transition:
+      background 0.3s,
+      color 0.3s;
+
+    &.is-next {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background: #0b0b0b;
+      color: #fff;
+    }
+  }
+
+  .a-pager-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
   .a-toc {
     margin-top: 32px;
     padding-top: 20px;
@@ -392,7 +520,7 @@
   .a-title {
     min-height: 1.15em;
     margin-top: 12px;
-    font-size: clamp(32px, 4.4vw, 64px);
+    font-size: clamp(28px, 3.2vw, 48px);
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.01em;

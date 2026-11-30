@@ -69,5 +69,10 @@ export default defineNuxtConfig({
     }
   },
 
+  // 舊網址轉址：第一篇教學拆成基礎 / 進階兩篇後，原本的網址轉到基礎篇
+  routeRules: {
+    '/articles/text-scramble': { redirect: { to: '/articles/text-scramble-basic', statusCode: 301 } }
+  },
+
   modules: ['nuxt-svgo-loader']
 })

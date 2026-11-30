@@ -2,12 +2,13 @@
   import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
   import { SITE, displayName } from '#shared/site'
   import { ARTICLE_CHAPTERS } from '#shared/articles'
-  import { getPost, postOutline, postSeries, readingMinutes, formatDate, LEVEL_LABEL } from '#shared/posts'
+  import { getPost, postOutline, postSeries, readingMinutes, formatDate, LEVEL_LABEL, LEVEL_MAX } from '#shared/posts'
 
   /**
    * 文章內頁：版面參考 kprverse 的 Privacy Policy 頁 —— 白底、左側一欄放文章資訊、中間為內文欄，大段落以細線分隔。
-   *   左欄（固定，不隨內文捲動）：麵包屑、發佈日期 / 閱讀時間、標籤、目錄（依捲動位置標示目前章節，點擊可跳轉）
+   *   左欄（md 以上，固定不捲動）：麵包屑、發佈日期 / 閱讀時間 / 難度、目錄（依捲動位置標示目前章節，點擊可跳轉）
    *   內文（Panel 內隨頁面捲動）：大標（進場時解碼）、摘要、Editor.js 區塊（ArticleBlocks）、文末資訊
+   *   右欄（xl 以上，固定不捲動）：系列導覽、標籤（ArticleRelated）；寬度不足時同一份內容改接在文末
    * 文章資料來自 shared/posts/（目前沒有後台，以程式檔維護）。
    */
 
@@ -16,7 +17,7 @@
   if (!post) throw createError({ statusCode: 404, statusMessage: 'Article not found', fatal: true })
 
   const outline = postOutline(post)
-  const series = postSeries(post) // 系列文章：左欄的系列導覽、文末的上一篇 / 下一篇
+  const series = postSeries(post) // 系列文章：右欄（或文末）的系列導覽、文末的上一篇 / 下一篇
   const minutes = readingMinutes(post)
   const category = ARTICLE_CHAPTERS.find((chapter) => chapter.key === post.category)
 
@@ -115,10 +116,12 @@
   // 開場 loading 結束（直接開啟約 3 秒；站內換頁時等轉場退去）後：大標解碼、建立捲動
   const { onLoaded } = useGlobalLoading()
   let cancelEnter: (() => void) | null = null
+  const entered = ref(false) // loading 結束後為 true：難度格子依序點亮
   onMounted(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     scroller.measure()
     cancelEnter = onLoaded(() => {
+      entered.value = true
       setTitle(post.title)
       scroller.build()
     })
@@ -157,31 +160,9 @@
               </div>
               <div v-if="post.level">
                 <dt>Level</dt>
-                <dd>{{ LEVEL_LABEL[post.level] }}</dd>
+                <dd><ArticleLevel :level="post.level" :active="entered" class="a-level" /></dd>
               </div>
             </dl>
-
-            <!-- 系列導覽 -->
-            <nav v-if="series" class="a-series" aria-label="系列文章">
-              <p class="dot-caption"><i></i>Series · {{ series.part }} / {{ series.total }}</p>
-              <p class="a-series-title">{{ series.title }}</p>
-              <ol>
-                <li v-for="item in series.items" :key="item.slug">
-                  <NuxtLink
-                    :to="`/articles/${item.slug}`"
-                    class="a-series-link"
-                    :class="{ 'is-current': item.slug === post.slug }"
-                    :aria-current="item.slug === post.slug ? 'page' : undefined"
-                  >
-                    <span class="tabular-nums">{{ String(item.part).padStart(2, '0') }}</span
-                    >{{ item.title }}
-                  </NuxtLink>
-                </li>
-              </ol>
-            </nav>
-            <ul class="a-tags">
-              <li v-for="tag in post.tags" :key="tag">{{ tag }}</li>
-            </ul>
 
             <nav class="a-toc" aria-label="文章目錄">
               <p class="dot-caption"><i></i>Contents</p>
@@ -218,10 +199,10 @@
                   <p class="a-excerpt">{{ post.excerpt }}</p>
                   <p class="a-meta-inline dot-caption is-mobile-only">
                     <i></i>{{ published }} · {{ minutes }} min read<template v-if="post.level">
-                      · {{ LEVEL_LABEL[post.level] }}</template
+                      · {{ LEVEL_LABEL[post.level] }} {{ post.level }}/{{ LEVEL_MAX }}</template
                     >
                   </p>
-                  <p v-if="series" class="a-series-inline dot-caption is-mobile-only">
+                  <p v-if="series" class="a-series-inline dot-caption is-below-xl">
                     <i></i>系列：{{ series.title }}（{{ series.part }} / {{ series.total }}）
                   </p>
                 </header>
@@ -229,10 +210,8 @@
                 <ArticleBlocks :blocks="post.content.blocks" />
 
                 <footer class="a-foot">
-                  <p class="dot-caption"><i></i>Tags</p>
-                  <ul class="a-tags">
-                    <li v-for="tag in post.tags" :key="tag">{{ tag }}</li>
-                  </ul>
+                  <!-- 寬度不足以放右欄時：系列與標籤接在文章末 -->
+                  <ArticleRelated :series="series" :tags="post.tags" :current="post.slug" class="a-related-inline" />
                   <!-- 系列：上一篇 / 下一篇 -->
                   <nav v-if="series && (series.prev || series.next)" class="a-pager" aria-label="上一篇 / 下一篇">
                     <NuxtLink v-if="series.prev" :to="`/articles/${series.prev.slug}`" class="a-pager-item is-prev">
@@ -254,6 +233,11 @@
               </div>
             </article>
           </main>
+
+          <!-- 右欄：系列與標籤（xl 以上才顯示，固定不捲動） -->
+          <aside class="a-aside-right p-line" aria-label="相關資訊">
+            <ArticleRelated :series="series" :tags="post.tags" :current="post.slug" />
+          </aside>
         </div>
       </PanelShell>
     </div>
@@ -331,61 +315,43 @@
       font-size: 12px;
       letter-spacing: 0.04em;
     }
-  }
 
-  .a-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 18px;
-
-    li {
-      padding: 3px 9px;
-      border: 0.5px solid var(--panel-line);
-      border-radius: 999px;
-      font-size: 10px;
-      letter-spacing: 0.04em;
+    .a-level {
+      margin-top: 4px;
     }
   }
 
-  .a-series {
-    margin-top: 28px;
-    padding-top: 20px;
-    border-top: 0.5px solid var(--panel-line);
+  /* ── 右欄（xl 以上）：系列與標籤；寬度不足時改由文末的 .a-related-inline 顯示 ── */
+  .a-aside-right {
+    display: none;
+    width: clamp(200px, 16vw, 260px);
+    flex-shrink: 0;
+    padding: 28px 24px 24px;
+    border-left: 0.5px solid var(--panel-line);
+    overflow-y: auto;
+    scrollbar-width: none;
 
-    ol {
-      margin-top: 10px;
+    /* 第一個區塊不需要上框線（右欄本身已有左框線） */
+    :deep(.r-block:first-child) {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    @media (min-width: 1280px) {
+      display: block;
     }
   }
 
-  .a-series-title {
-    margin-top: 8px;
-    font-size: 13px;
-    font-weight: 700;
+  /* 文末版本：第一個區塊緊接 footer 的上框線，不重複畫線 */
+  .a-related-inline :deep(.r-block:first-child) {
+    padding-top: 0;
+    border-top: 0;
   }
 
-  .a-series-link {
-    display: flex;
-    gap: 10px;
-    padding: 6px 0;
-    font-size: 12px;
-    line-height: 1.5;
-    opacity: 0.55;
-    transition: opacity 0.3s;
-
-    span {
-      flex-shrink: 0;
-      font-size: 10px;
-      line-height: 1.8;
-    }
-
-    &:hover {
-      opacity: 0.85;
-    }
-
-    &.is-current {
-      font-weight: 700;
-      opacity: 1;
+  .a-related-inline,
+  .is-below-xl {
+    @media (min-width: 1280px) {
+      display: none;
     }
   }
 

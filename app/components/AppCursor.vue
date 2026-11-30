@@ -155,6 +155,22 @@
     coordsFrame = 0
     if (coords.value) coords.value.textContent = `X ${pad4(pointerX)} · Y ${pad4(pointerY)}`
   }
+  // iframe（例如文章的 CodePen 成果）裡的滑鼠事件不會傳回外層頁面，自訂游標會停在邊緣：
+  // 進入 iframe 時隱藏自訂游標、交給原生游標，直到外層再收到移動事件（onMove）才恢復
+  let inFrame = false
+  const enterFrame = (frame: Element) => {
+    inFrame = true
+    current = frame
+    pressed.value = false
+    state.value = 'text'
+  }
+  // 快速移入時 iframe 本身可能收不到 pointerover，改由離開的元素的 relatedTarget 判斷
+  const onOut = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
+    const next = e.relatedTarget as Element | null
+    if (next?.tagName === 'IFRAME') enterFrame(next)
+  }
+
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
     moveDot?.(e.clientX, e.clientY)
@@ -165,17 +181,19 @@
     // 座標文字每幀最多更新一次（pointermove 可能比畫面更新還頻繁）
     if (!coordsFrame) coordsFrame = requestAnimationFrame(writeCoords)
     if (state.value === 'hidden') state.value = 'idle'
+    // 外層頁面又收到移動事件 = 游標已離開 iframe：依游標底下的元素恢復狀態
+    const target = e.target as Element | null
+    if (inFrame && target?.tagName !== 'IFRAME') {
+      inFrame = false
+      // current 仍是 iframe，setTarget 會判定目標改變而重設狀態（含沒有可互動元素時回到 idle）
+      setTarget(target?.closest?.(TEXT_FIELD) ?? target?.closest?.(INTERACTIVE) ?? null)
+    }
   }
 
   const onOver = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
     const target = e.target as Element | null
-    // iframe（例如文章的 CodePen 成果）裡收不到滑鼠事件：隱藏自訂游標、使用原生游標
-    if (target?.tagName === 'IFRAME') {
-      current = target
-      state.value = 'text'
-      return
-    }
+    if (target?.tagName === 'IFRAME') return enterFrame(target)
     setTarget(target?.closest?.(TEXT_FIELD) ?? target?.closest?.(INTERACTIVE) ?? null)
   }
 
@@ -198,6 +216,7 @@
   const onLeave = () => {
     state.value = 'hidden'
     current = null
+    inFrame = false
   }
 
   // 元素在游標底下消失或換頁時（不會觸發 pointerover），重新檢查一次游標底下的元素
@@ -207,7 +226,8 @@
   let lastX = -1
   let lastY = -1
   const recheck = () => {
-    if (!dot.value || state.value === 'hidden') return
+    // 在 iframe 裡時座標停在邊緣，不可用來判斷（否則會把狀態改回 idle，圓圈重新出現並卡住）
+    if (!dot.value || state.value === 'hidden' || inFrame) return
     const x = gsap.getProperty(dot.value, 'x') as number
     const y = gsap.getProperty(dot.value, 'y') as number
     if (x === lastX && y === lastY && (!current || current.isConnected)) return
@@ -247,6 +267,7 @@
     unregisterProgress = onProgress((p) => progressTo?.(gsap.utils.clamp(0, 1, p)))
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('pointerover', onOver, { passive: true })
+    document.addEventListener('pointerout', onOut, { passive: true })
     window.addEventListener('pointerdown', onDown, { passive: true })
     window.addEventListener('pointerup', onUp, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
@@ -260,6 +281,7 @@
     document.documentElement.classList.remove('has-custom-cursor')
     window.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerover', onOver)
+    document.removeEventListener('pointerout', onOut)
     window.removeEventListener('pointerdown', onDown)
     window.removeEventListener('pointerup', onUp)
     document.documentElement.removeEventListener('pointerleave', onLeave)

@@ -87,6 +87,9 @@ export interface OutputData {
   blocks: Block[]
 }
 
+/** 難度：1 入門、2 初階、3 中階、4 進階、5 專精 */
+export type PostLevel = 1 | 2 | 3 | 4 | 5
+
 export interface Post {
   id: string // 文章編號（固定不變，之後接資料庫時當主鍵）
   slug: string // 網址：/articles/{slug}
@@ -101,6 +104,6 @@ export interface Post {
   status: 'published' | 'draft'
   // 系列文章（例如「基礎 / 進階」）：同一個 key 的文章依 part 排序，文章頁會顯示系列導覽與上一篇 / 下一篇
   series?: { key: string; title: string; part: number }
-  level?: 'beginner' | 'intermediate' | 'advanced' // 難度
+  level?: PostLevel // 難度 1～5（標籤見 LEVEL_LABEL）
   content: OutputData
 }

@@ -110,7 +110,7 @@ export const textScrambleBasicPost: Post = {
   publishedAt: '2026-11-27T10:00:00+08:00',
   updatedAt: '2026-11-30T10:00:00+08:00',
   status: 'published',
-  level: 'beginner',
+  level: 2, // 初階：具基本 HTML / JS 觀念
   series: { key: 'text-scramble', title: '解碼文字效果', part: 1 },
   content: {
     time: 1796005200000,

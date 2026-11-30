@@ -40,7 +40,7 @@ function scramble(element, newText) {
           html += item.from // 還沒輪到：顯示舊的字
         } else if (frame < item.end) {
           // 只有約 3 成的機率換新符號，閃爍不會太快
-          if (!item.dud || Math.random() < 0.28) item.dud = randomChar()
+          if (!item.dud || Math.random() < 0.3) item.dud = randomChar()
           html += '<span class="dud">' + item.dud + '</span>'
         } else {
           html += item.to // 時間到：顯示新的字
@@ -89,7 +89,7 @@ const LOOP_JS = `${SCRAMBLE_JS}
 
 // ── 文字輪播 ──
 const title = document.querySelector('#title')
-const phrases = ['Hello, World!', 'Code · Motion · Design', 'Nice to meet you.']
+const phrases = ['Hello, World!', 'Code·Motion·Design', 'Nice to meet you.']
 
 // 等待幾毫秒
 function wait(ms) {
@@ -146,15 +146,15 @@ links.forEach(function (link) {
 export const textScrambleAdvancedPost: Post = {
   id: 'post-0002',
   slug: 'text-scramble-advanced',
-  title: '解碼文字效果進階篇：文字輪播、hover 重播與中文不跳動',
+  title: '解碼文字效果進階篇：抽出函式與逐句輪播、hover播放效果',
   excerpt:
-    '延續基礎篇，把解碼動畫整理成可重複使用的函式，做出文字輪播、選單 hover 重播、捲動到畫面才播放，並解決中文跳動與無障礙問題，最後附上 Vue 版本。',
+    '延續基礎篇，把解碼動畫整理成可重複使用的函式，做出文句切換輪播、選單 hover 播放、捲動到該畫面才播放，並解決中文跳動與無障礙問題，最後附上 Vue 版本。',
   category: 'motion',
   tags: ['JavaScript', 'Vue 3', 'CodePen', 'Animation'],
   author: { name: 'Jhih-Syun Hu' },
   publishedAt: '2026-11-30T10:00:00+08:00',
   status: 'published',
-  level: 'intermediate',
+  level: 3, // 中階
   series: { key: 'text-scramble', title: '解碼文字效果', part: 2 },
   content: {
     time: 1796005200000,
@@ -164,7 +164,7 @@ export const textScrambleAdvancedPost: Post = {
         id: 'intro-1',
         type: 'paragraph',
         data: {
-          text: '這篇延續<a href="/articles/text-scramble-basic">基礎篇</a>，會直接用到裡面的兩個觀念：<b>每個字一張時間表（start / end）</b>與<b>用 requestAnimationFrame 逐格更新</b>。還沒看過的話建議先讀基礎篇。'
+          text: '本篇接續<a href="/articles/text-scramble-basic">基礎篇</a>，會直接用到裡面的兩個觀念：<b>每個字一張時間表（start / end）</b>與<b>用 requestAnimationFrame 逐格更新</b>。並在其之上整理成可重複使用的函式。'
         }
       },
       {
@@ -173,13 +173,13 @@ export const textScrambleAdvancedPost: Post = {
         data: {
           style: 'unordered',
           items: [
-            '把動畫整理成可以重複使用的函式',
-            '文字輪播：一句換一句',
-            '選單 hover 時重播',
-            '中文不跳動',
-            '捲動到畫面時才播放',
-            '無障礙與「減少動態效果」',
-            '加碼：Vue 版本'
+            '<b>抽出共用函式</b>：把動畫整理成可以重複使用的函式',
+            '<b>文句輪播</b>：從這句換到下句，透過輪播顯示每段文字',
+            '<b>選單 hover 時重播</b>：滑鼠每次移到選單連結時都會播放解碼動畫',
+            '<b>中文字元句子長度伸縮問題</b>：額外小補充解決中文在解碼動畫中跳動的問題',
+            '<b>捲動到畫面時才播放</b>：只有當元素出現在畫面中時才播放解碼動畫',
+            '<b>無障礙與減少動態效果</b>：考量到使用者的無障礙需求與偏好以減少動態效果。',
+            '<b>加碼 Vue 版本改寫</b>：直接庫存 scramble 函式作為工具隨時取用。'
           ]
         }
       },
@@ -192,7 +192,7 @@ export const textScrambleAdvancedPost: Post = {
         id: 'reuse-1',
         type: 'paragraph',
         data: {
-          text: '基礎篇的程式只能用在一個標題上。這次把它改成 <code>scramble(元素, 新文字)</code>：傳入任何元素和想變成的文字，它就會用解碼效果把文字換掉。和基礎篇相比改了三個地方：'
+          text: '基礎篇的程式僅示範使用在一個標題上。但網站若需要此效果，應是每段落都有需要呈現的副標小標。故須將其改成 <code>scramble(元素, 新文字)</code>：傳入任何元素和想替換的文字，它便用解碼效果把文字進行更換。和基礎篇相比改了三處：'
         }
       },
       {
@@ -201,9 +201,9 @@ export const textScrambleAdvancedPost: Post = {
         data: {
           style: 'ordered',
           items: [
-            '<b>可以從一段文字變成另一段</b>：每個字記下 <code>from</code>（舊的字）和 <code>to</code>（新的字），長度取兩者較長的；新文字比較短時，多出來的字會消失。',
-            '<b>閃爍比較自然</b>：基礎篇每一格都換符號，閃得很快；這次每個字記住目前的符號（<code>dud</code>），只有約 3 成的機率換新的。',
-            '<b>播完會通知</b>：函式回傳一個 Promise，搭配 <code>await</code> 就能「等它播完再做下一件事」。'
+            '<b>可以從一段文字變成另一段</b>：每個字記下 <code>from</code>（舊文字）和 <code>to</code>（新文字），長度取兩者較長的；新文字比較短時，多出來的字會消失。',
+            '<b>閃爍相較自然</b>：基礎篇中，原先預設每一格字元都切換符號，閃得相對快速；這次補充每個字記住當前符號（<code>dud</code>），並設定只有約 3 成的機率會換成新的。',
+            '<b>播完會通知</b>：函式回傳個 Promise，搭配 <code>await</code> ，目的在於「等它播完再做下一件事」。'
           ]
         }
       },
@@ -225,7 +225,7 @@ export const textScrambleAdvancedPost: Post = {
       {
         id: 'h-loop',
         type: 'header',
-        data: { text: '文字輪播：一句換一句', level: 2 }
+        data: { text: '文句輪播：文句逐句替換', level: 2 }
       },
       {
         id: 'loop-1',
@@ -248,7 +248,7 @@ export const textScrambleAdvancedPost: Post = {
         id: 'hover-1',
         type: 'paragraph',
         data: {
-          text: '選單或按鈕很適合在滑鼠移上去時重播一次。訣竅是「解碼成同一段文字」：from 與 to 相同，字就會亂碼一下再變回來。原文要在綁定事件前先存起來，因為動畫進行中的 <code>textContent</code> 含有亂碼；而 <code>scrambleId</code> 存在各自的元素上，快速劃過多個項目時也不會互相干擾。'
+          text: '選單或按鈕很適合在滑鼠移上去時重播一次。訣竅是「解碼成同一段文字」：from 與 to 文案相同，字就會亂碼後再變回來。原文要在綁定事件前先存起來，因為動畫進行中的 <code>textContent</code> 含有亂碼；而 <code>scrambleId</code> 存在各自的元素上，快速劃過多個項目時也不會互相干擾。'
         }
       },
       {
@@ -275,20 +275,20 @@ links.forEach(function (link) {
       {
         id: 'h-cjk',
         type: 'header',
-        data: { text: '中文不跳動', level: 2 }
+        data: { text: '中文字元句子長度伸縮問題', level: 2 }
       },
       {
         id: 'cjk-1',
         type: 'paragraph',
         data: {
-          text: '用中文試試看會發現：解碼時整行字會一直伸縮。原因是中文字比半形符號寬一倍，字從中文變成符號時寬度就變了，等寬字型也救不了。'
+          text: '用中文嘗試後會發現：解碼時整行字會不斷伸縮。原因是，中文字比半形符號寬，字在中文與符號間來回時寬度就改變了，等寬字型也無法解決。'
         }
       },
       {
         id: 'cjk-2',
         type: 'paragraph',
         data: {
-          text: '解法很簡單：<b>把亂碼符號換成全形符號</b>。全形符號和中文字一樣寬，換來換去寬度都不變。'
+          text: '解法其實只是：<b>把亂碼符號換成全形符號</b>。全形符號和中文字一樣寬，切換之間寬度並不會改變。'
         }
       },
       {
@@ -306,7 +306,7 @@ const chars = '＃＄％＊＋－＝？＠＿～／'`
         type: 'demo',
         data: {
           component: 'text-scramble-playground',
-          caption: '試試看：輸入中文，分別用「符號（預設）」和「全形符號」按解碼，比較寬度有沒有晃動。'
+          caption: '可以比較看看當輸入中文，分別使用「符號（預設）」和「全形符號」時點擊解碼，觀察寬度是否晃動。'
         }
       },
       {
@@ -318,7 +318,56 @@ const chars = '＃＄％＊＋－＝？＠＿～／'`
         id: 'scroll-1',
         type: 'paragraph',
         data: {
-          text: '長頁面裡的標題，如果一打開就全部播完，讀者捲下去時早就看不到了。用瀏覽器內建的 <code>IntersectionObserver</code>（交叉觀察器）可以知道元素什麼時候出現在畫面上，那時候再播放。'
+          text: '頁面若有長度需要捲動時，每個區塊的標題如果一打開網頁就全部播完，讀者捲動下滑時就看不到特效了。可使用瀏覽器內建之 <code>IntersectionObserver</code>（交叉觀察器）可以知道元素什麼時候出現在畫面上，設定當該區段移入可視範圍後再播放。'
+        }
+      },
+      {
+        id: 'scroll-io-1',
+        type: 'paragraph',
+        data: {
+          text: '<code>IntersectionObserver</code> 的用法可以拆成三步：<b>建立觀察器時給它一個回呼函式</b>、<b>告訴它要觀察哪些元素</b>，之後只要有元素進入或離開畫面，瀏覽器就會呼叫回呼函式。和自己監聽 <code>scroll</code> 事件、再計算位置相比，無須每次捲動時執行計算，由瀏覽器背景判斷效能較好。'
+        }
+      },
+      {
+        id: 'scroll-io-basic',
+        type: 'code',
+        data: {
+          language: 'js',
+          filename: 'IntersectionObserver 最基本的寫法',
+          code: `// 1. 建立觀察器：元素進出畫面時，瀏覽器會呼叫這個函式
+const observer = new IntersectionObserver(function (entries) {
+  // entries：這次狀態有變化的元素（可能一次好幾個）
+  entries.forEach(function (entry) {
+    // 是哪個元素
+    console.log(entry.target)
+    // true＝進入畫面、false＝離開畫面
+    console.log(entry.isIntersecting)
+  })
+}, { threshold: 0.6 }) // 2. 設定：元素露出 60% 才算進入
+
+// 3. 指定要觀察的元素（可以觀察很多個）
+observer.observe(document.querySelector('h2'))`
+        }
+      },
+      {
+        id: 'scroll-io-options',
+        type: 'table',
+        data: {
+          withHeadings: true,
+          content: [
+            ['名稱', '說明'],
+            ['<code>entry.target</code>', '狀態有變化的元素'],
+            ['<code>entry.isIntersecting</code>', '是否在畫面中（依 threshold 判斷）'],
+            ['<code>threshold</code>', '露出多少比例才算進入，0 為剛碰到邊緣、1 為完全露出'],
+            ['<code>observe(元素)</code> / <code>unobserve(元素)</code>', '開始 / 停止觀察某個元素']
+          ]
+        }
+      },
+      {
+        id: 'scroll-io-2',
+        type: 'paragraph',
+        data: {
+          text: '有了這些基礎，套用到解碼效果上：在想要捲到才播放的元素加上 <code>data-scramble</code> 屬性作為標記，再讓觀察器一次觀察所有帶此標記的元素。'
         }
       },
       {
@@ -354,6 +403,34 @@ document.querySelectorAll('[data-scramble]').forEach(function (element) {
         }
       },
       {
+        id: 'scroll-logic',
+        type: 'paragraph',
+        data: { text: '這段程式的執行順序如下：' }
+      },
+      {
+        id: 'scroll-logic-list',
+        type: 'list',
+        data: {
+          style: 'ordered',
+          items: [
+            '<b>頁面載入時先跑下半段</b>：找出所有 <code>[data-scramble]</code> 元素，將原文存進 <code>data-text</code>，交給觀察器。原文要先存起來，因為動畫播放中 <code>textContent</code> 會變成亂碼。',
+            '<b>開始觀察後，瀏覽器會立刻呼叫一次回呼函式</b>，回報每個元素目前的狀態，所以已經在畫面上的元素也會播放；不在畫面上的元素 <code>isIntersecting</code> 為 <code>false</code>，會被 <code>if</code> 略過。',
+            '<b>捲動時</b>，元素露出超過 60%（<code>threshold: 0.6</code>），回呼函式收到 <code>isIntersecting: true</code>，就呼叫 <code>scramble()</code> 播放。門檻不設 0 以避免元素才露出邊界、讀者還沒看到就播完。',
+            '<b>播放後馬上 <code>unobserve</code></b>：停止觀察該元素，之後上下捲動都不重播，也避免非必要之回呼。'
+          ]
+        }
+      },
+      {
+        id: 'scroll-tip',
+        type: 'warning',
+        data: {
+          tone: 'tip',
+          title: '想要每次捲到都重播？',
+          message:
+            '把 <code>observer.unobserve(entry.target)</code> 拿掉即可。元素每次重新進入畫面，<code>isIntersecting</code> 都會再變成 <code>true</code>。或是 <code>else</code> 裡離開畫面時把文字換回亂碼或清空，下次進場時的解碼效果更明顯。'
+        }
+      },
+      {
         id: 'h-a11y',
         type: 'header',
         data: { text: '無障礙與「減少動態效果」', level: 2 }
@@ -374,6 +451,19 @@ document.querySelectorAll('[data-scramble]').forEach(function (element) {
           code: `<h1 aria-label="Hello, World!">
   <span id="title" aria-hidden="true">Hello, World!</span>
 </h1>`
+        }
+      },
+      {
+        id: 'a11y-note',
+        type: 'warning',
+        data: {
+          tone: 'note',
+          title: 'aria-label 與 aria-hidden 是什麼？',
+          message:
+            '兩者都是 <b>ARIA</b>（Accessible Rich Internet Applications）屬性，只影響輔助科技（例如螢幕閱讀器）如何理解元素，不會改變畫面上看到的樣子。<br>' +
+            '<b><code>aria-label</code></b>：替元素指定給螢幕閱讀器念的名稱。元素有 <code>aria-label</code> 時閱讀器以它為準。常見用法是僅有圖示之按鈕，例如 <code>&lt;button aria-label="關閉"&gt;✕&lt;/button&gt;</code>。<br>' +
+            '<b><code>aria-hidden="true"</code></b>：讓這個元素連同裡面的所有內容從無障礙中隱藏，螢幕閱讀器直接跳過，但畫面上依然看得到。適合純裝飾或內容會變動、沒有意義的部分，例如此效果的亂碼。<br>' +
+            '兩者搭配起來就是：<code>&lt;h1&gt;</code> 用 <code>aria-label</code> 提供完整標題，裡面播動畫的 <code>&lt;span&gt;</code> 用 <code>aria-hidden</code> 藏起來，閱讀器永遠只念到正確的「Hello, World!」。'
         }
       },
       {
@@ -419,7 +509,7 @@ function scramble(element, newText) {
         id: 'vue-1',
         type: 'paragraph',
         data: {
-          text: '如果你的專案用 Vue，可以把同樣的邏輯包成一個 composable，每個元件都能直接拿來用。本站的標題、Gallery 說明文字、Contact 的 Console 小字，用的都是這一份：'
+          text: '如果專案使用 Vue，可以把同樣邏輯包成一個 composable，每個元件都能直接取用。本站的標題、Gallery 說明文字、Contact 的 Console 小字，用的都是這份：'
         }
       },
       {
@@ -534,13 +624,16 @@ onMounted(() => setText('Hello, Syun.'))
         id: 'summary-1',
         type: 'paragraph',
         data: {
-          text: '解碼文字效果的核心只有三件事：<b>為每個字排一張隨機時間表</b>、<b>一格一格組出畫面</b>、<b>在適當的時機停止</b>。把它整理成函式之後，輪播、hover、捲動觸發都只是「什麼時候呼叫 scramble()」的差別。試著把它用在你自己的作品集上吧！'
+          text: '解碼文字效果的核心三件事：<b>為每個字排一張隨機時間表</b>、<b>逐個影格組出畫面</b>、<b>在適當的時機停止</b>。把它整理成函式之後，輪播、hover、捲動觸發都只是「何時呼叫 scramble()」的差別。'
         }
       },
       {
         id: 'summary-quote',
         type: 'quote',
-        data: { text: '好的動態效果，是讓眼睛知道下一步該看哪裡。', caption: '本站的動畫原則' }
+        data: {
+          text: '如何讓視覺更有科技感，試著用解碼載入網站',
+          caption: '透過 text scramble / text decode 讓網頁效果更生動'
+        }
       }
     ]
   }

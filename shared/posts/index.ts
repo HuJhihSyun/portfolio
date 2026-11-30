@@ -78,7 +78,9 @@ export const postSeries = (post: Post) => {
   }
 }
 
-export const LEVEL_LABEL = { beginner: '入門', intermediate: '進階', advanced: '高級' } as const
+/** 難度標籤（文章頁以 5 格進度條＋標籤呈現） */
+export const LEVEL_MAX = 5
+export const LEVEL_LABEL = { 1: '入門', 2: '初階', 3: '中階', 4: '進階', 5: '專精' } as const
 
 /** 列表用的摘要資料 */
 export const postSummaries = () =>

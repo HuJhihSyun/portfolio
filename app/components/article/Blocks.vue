@@ -116,7 +116,7 @@
       <aside v-else-if="block.type === 'warning'" class="b-callout rich" :class="`is-${block.data.tone ?? 'note'}`">
         <p class="b-callout-head dot-caption"><i></i>{{ TONE_LABEL[block.data.tone ?? 'note'] }}</p>
         <p class="b-callout-title" v-html="block.data.title"></p>
-        <p class="b-callout-text" v-html="block.data.message"></p>
+        <div class="b-callout-text" v-html="block.data.message"></div>
       </aside>
 
       <!-- 表格 -->

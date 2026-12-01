@@ -36,28 +36,7 @@ const CHAPTERS: ArticleChapter[] = [
     icon: 'code',
     note: { heading: 'Why write it down', text: 'Most lessons are learned in the middle of a deadline. Writing them down is how they survive the next project.' },
     tags: ['Vue', 'Nuxt', 'TypeScript', 'Performance'],
-    articles: [
-      {
-        title: 'Keeping LCP under 2s on a content-heavy e-commerce home page',
-        excerpt: 'Image priorities, critical CSS and the one script that cost us 800ms — a walkthrough of a real performance audit.',
-        date: '2026.12',
-        readTime: '8 min read',
-        status: 'draft'
-      },
-      {
-        title: 'Composables that age well',
-        excerpt: 'Patterns for Vue composables that stay readable after a year: naming, return shapes and when not to extract.',
-        date: '2027.01',
-        readTime: '6 min read',
-        status: 'planned'
-      },
-      {
-        title: 'SSR, hydration and the bugs in between',
-        excerpt: 'Seeded randomness, client-only components and other ways to keep the server and the browser in agreement.',
-        date: '2027.02',
-        status: 'planned'
-      }
-    ]
+    articles: [] // 已發佈的文章由 shared/posts 自動帶入（見下方 ARTICLE_CHAPTERS）
   },
   {
     key: 'motion',

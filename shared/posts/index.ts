@@ -4,6 +4,8 @@ import { textScrambleAdvancedPost } from './text-scramble-advanced'
 import { customCursorBasicPost } from './custom-cursor-basic'
 import { customCursorStatesPost } from './custom-cursor-states'
 import { customCursorAdvancedPost } from './custom-cursor-advanced'
+import { gasFormBasicPost } from './gas-form-basic'
+import { gasFormAdvancedPost } from './gas-form-advanced'
 
 export type * from './types'
 
@@ -16,7 +18,9 @@ export const POSTS: Post[] = [
   textScrambleAdvancedPost,
   customCursorBasicPost,
   customCursorStatesPost,
-  customCursorAdvancedPost
+  customCursorAdvancedPost,
+  gasFormBasicPost,
+  gasFormAdvancedPost
 ]
 
 const published = () => POSTS.filter((post) => post.status === 'published')

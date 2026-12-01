@@ -170,6 +170,13 @@
     const next = e.relatedTarget as Element | null
     if (next?.tagName === 'IFRAME') enterFrame(next)
   }
+  // 滑鼠一步就從外層元素跳進 iframe 時（甩得很快），外層可能連 pointerout 都收不到：
+  // 文章的 CodePen 成果區會在滑鼠進入時主動 postMessage 通知（見 article/CodePen.vue），收到後同樣隱藏
+  const onFrameMessage = (e: MessageEvent) => {
+    if (e.data?.source !== 'article-pen' || e.data.type !== 'pointer-in') return
+    const frame = [...document.querySelectorAll('iframe')].find((el) => el.contentWindow === e.source)
+    if (frame) enterFrame(frame)
+  }
 
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
@@ -268,6 +275,7 @@
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('pointerover', onOver, { passive: true })
     document.addEventListener('pointerout', onOut, { passive: true })
+    window.addEventListener('message', onFrameMessage)
     window.addEventListener('pointerdown', onDown, { passive: true })
     window.addEventListener('pointerup', onUp, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
@@ -282,6 +290,7 @@
     window.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerover', onOver)
     document.removeEventListener('pointerout', onOut)
+    window.removeEventListener('message', onFrameMessage)
     window.removeEventListener('pointerdown', onDown)
     window.removeEventListener('pointerup', onUp)
     document.documentElement.removeEventListener('pointerleave', onLeave)

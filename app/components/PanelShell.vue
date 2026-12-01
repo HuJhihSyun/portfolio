@@ -1,9 +1,10 @@
 <script setup lang="ts" generic="K extends string">
   import { ref } from 'vue'
+  import { SITE } from '#shared/site'
 
   /**
    * PanelShell：各頁共用的 Panel 外框。
-   * 包含：外框線、頂列（My Portfolio 標籤 / 頁內選單 / 漢堡鈕）、右側直欄（SIDE PROJECT BY SYUN + 頁面進度）、側選單。
+   * 包含：外框線、頂列（品牌標籤 S＋Syun / 頁內選單 / 漢堡鈕）、右側直欄（SITE.tagline 直書 + 頁面進度）、側選單。
    * 中段內容由各頁以預設 slot 放入（首頁為五幕內容，Gallery 為作品輪播）。
    * 配色由外層的 CSS 變數 --panel-fg / --panel-bg / --panel-line 決定，各頁自行設定。
    *
@@ -40,11 +41,15 @@
     class="panel fixed flex flex-col w-[calc(100vw-24px)] h-[calc(100dvh-24px)] md:w-[calc(100vw-48px)] md:h-[calc(100dvh-48px)] border-[0.5px] rounded-lg md:rounded-xl overflow-hidden"
   >
     <div class="p-line top flex justify-between md:justify-center items-center border-b-[0.5px]">
+      <!-- 品牌標籤（回首頁）：錯位 S 標誌＋暱稱 -->
       <NuxtLink
         to="/"
-        class="panel-chip text-xs font-bold pl-4 pr-5 md:pl-6 md:pr-7 py-3 whitespace-nowrap clip-br-bevel"
-        >My Portfolio</NuxtLink
+        class="panel-chip inline-flex items-center gap-2 text-xs font-bold pl-4 pr-5 md:pl-6 md:pr-7 py-3 whitespace-nowrap clip-br-bevel"
+        :aria-label="`${SITE.nickname}（回到首頁）`"
       >
+        <AtomsBrandMark class="h-3.5 w-auto shrink-0" />
+        <span>{{ SITE.nickname }}</span>
+      </NuxtLink>
       <!-- 行動版寬度不足以放下選單，先隱藏（各頁可在內容區另外提供行動版的切換方式） -->
       <nav class="hidden md:flex w-full justify-center items-center text-xs px-6 py-3">
         <ul class="flex justify-center items-center gap-6 lg:gap-8 text-xs">
@@ -76,7 +81,7 @@
         <span class="progress-edge" aria-hidden="true"></span>
         <div class="relative flex flex-1 items-center justify-center">
           <span class="text-[11px] leading-5 md:leading-8 md:text-xs font-normal [writing-mode:vertical-rl] uppercase"
-            >Side Project by Syun</span
+            >{{ SITE.tagline }}</span
           >
         </div>
         <!-- 底部補上與頂部選單列等高的空白：上下扣除的高度相同，文字便置中於整個 Panel 高度，
@@ -138,7 +143,7 @@
     }
   }
 
-  /* 反白的 My Portfolio 標籤：底色 = 前景色、文字 = 背景色 */
+  /* 反白的品牌標籤：底色 = 前景色、文字 = 背景色 */
   .panel-chip {
     background: var(--panel-fg, #fff);
     color: var(--panel-bg, #000);

@@ -22,9 +22,13 @@
 
   // iframe 的完整文件（script 結束標籤拆開寫，避免被 Vue SFC 解析器當成 script 區塊的結尾）
   const SCRIPT_END = '<' + '/script>'
+  // 通知外層「滑鼠進到成果區了」：iframe 裡的滑鼠事件不會傳回外層，滑鼠快速甩進來時外層也可能收不到 pointerout，
+  // 由 iframe 主動 postMessage，全站自訂游標（AppCursor）收到後隱藏、交給原生游標。只注入執行環境，不出現在顯示 / 複製的程式碼中
+  const POINTER_BRIDGE =
+    "(function(){var inside=false;addEventListener('pointermove',function(e){if(e.pointerType!=='mouse'||inside)return;inside=true;parent.postMessage({source:'article-pen',type:'pointer-in'},'*')},{passive:true});document.documentElement.addEventListener('pointerleave',function(){inside=false})})()"
   const srcdoc = computed(
     () =>
-      `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${props.data.css}</style></head><body>${props.data.html}<script>${props.data.js}${SCRIPT_END}</body></html>`
+      `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${props.data.css}</style><script>${POINTER_BRIDGE}${SCRIPT_END}</head><body>${props.data.html}<script>${props.data.js}${SCRIPT_END}</body></html>`
   )
 
   const code = computed(() => {

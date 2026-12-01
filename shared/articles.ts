@@ -69,21 +69,7 @@ const CHAPTERS: ArticleChapter[] = [
     icon: 'wave',
     note: { heading: 'Motion with a purpose', text: 'Every animation on this site answers one question: what should the eye look at next?' },
     tags: ['GSAP', 'ScrollTrigger', 'Three.js', 'Canvas'],
-    articles: [
-      {
-        title: 'One master timeline for a whole page',
-        excerpt: 'How this portfolio drives five acts with a single scrubbed ScrollTrigger — and what breaks when you refresh it.',
-        date: '2026.12',
-        readTime: '10 min read',
-        status: 'draft'
-      },
-      {
-        title: 'Building a ferris-wheel carousel with CSS variables',
-        excerpt: 'Rotating cards around a far-away origin, snapping, and keeping it all scroll-driven.',
-        date: '2027.01',
-        status: 'planned'
-      }
-    ]
+    articles: [] // 已發佈的文章由 shared/posts 自動帶入（見下方 ARTICLE_CHAPTERS）
   },
   {
     key: 'design',

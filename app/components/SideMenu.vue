@@ -2,7 +2,7 @@
   import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
   import gsap from 'gsap'
   import { CAREER_LINKS, SOCIAL_LINKS } from '#shared/profile'
-  import { NAV_PAGES } from '#shared/site'
+  import { NAV_PAGES, SITE } from '#shared/site'
 
   type HackyTextExpose = { play: (delay?: number) => void; hide: () => void }
 
@@ -287,7 +287,7 @@
               </button>
               <span
                 class="text-[11px] leading-5 md:leading-8 md:text-xs font-normal [writing-mode:vertical-rl] uppercase"
-                >Side Project by Syun</span
+                >{{ SITE.tagline }}</span
               >
               <!-- 底部：裝飾用點陣掃描（九宮格沿外圈順時針依序亮起、最後亮中心） -->
               <div class="absolute inset-x-0 bottom-0 aspect-square grid place-items-center" aria-hidden="true">

@@ -1,6 +1,9 @@
 import type { Block, Post } from './types'
 import { textScrambleBasicPost } from './text-scramble-basic'
 import { textScrambleAdvancedPost } from './text-scramble-advanced'
+import { customCursorBasicPost } from './custom-cursor-basic'
+import { customCursorStatesPost } from './custom-cursor-states'
+import { customCursorAdvancedPost } from './custom-cursor-advanced'
 
 export type * from './types'
 
@@ -8,11 +11,44 @@ export type * from './types'
  * 文章清單（目前沒有後台，先以程式檔維護：每篇一個檔案，於此註冊）。
  * 新增文章：在 shared/posts/ 新增一個檔案（格式見 types.ts），再加進 POSTS。
  */
-export const POSTS: Post[] = [textScrambleBasicPost, textScrambleAdvancedPost]
+export const POSTS: Post[] = [
+  textScrambleBasicPost,
+  textScrambleAdvancedPost,
+  customCursorBasicPost,
+  customCursorStatesPost,
+  customCursorAdvancedPost
+]
 
 const published = () => POSTS.filter((post) => post.status === 'published')
 
-export const getPost = (slug: string) => published().find((post) => post.slug === slug)
+const isPublished = (slug: string) => published().some((post) => post.slug === slug)
+
+/**
+ * 內文中連到「尚未發佈文章」的站內連結改成純文字（避免讀者點到 404）；文章發佈後連結自動恢復。
+ * 只處理會以 HTML 渲染的文字欄位，程式碼區塊（code / codepen）與 demo 不動。
+ */
+const DRAFT_LINK = /<a href="\/articles\/([^"#?]+)[^"]*">([\s\S]*?)<\/a>/g
+const unlinkDrafts = <T>(value: T): T => {
+  if (typeof value === 'string')
+    return value.replace(DRAFT_LINK, (link, slug: string, text: string) => (isPublished(slug) ? link : text)) as T
+  if (Array.isArray(value)) return value.map(unlinkDrafts) as T
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, unlinkDrafts(item)])) as T
+  return value
+}
+const RAW_BLOCKS = new Set<Block['type']>(['code', 'codepen', 'demo'])
+
+export const getPost = (slug: string): Post | undefined => {
+  const post = published().find((item) => item.slug === slug)
+  if (!post) return undefined
+  return {
+    ...post,
+    content: {
+      ...post.content,
+      blocks: post.content.blocks.map((block) => (RAW_BLOCKS.has(block.type) ? block : unlinkDrafts(block)))
+    }
+  }
+}
 
 // 純文字（去掉行內 HTML）
 const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&[a-z]+;/g, ' ')
@@ -61,12 +97,13 @@ export const postOutline = (post: Post) =>
     .filter((block) => block.type === 'header' && block.data.level === 2)
     .map((block) => ({ id: block.id, text: plain((block as Extract<Block, { type: 'header' }>).data.text) }))
 
-/** 同系列的文章（依 part 排序）與上一篇 / 下一篇 */
+/** 同系列的文章（依 part 排序）與上一篇 / 下一篇；已發佈的不到兩篇時不算系列（不顯示系列導覽） */
 export const postSeries = (post: Post) => {
   if (!post.series) return null
   const items = published()
     .filter((item) => item.series?.key === post.series!.key)
     .sort((a, b) => a.series!.part - b.series!.part)
+  if (items.length < 2) return null
   const index = items.findIndex((item) => item.slug === post.slug)
   return {
     title: post.series.title,

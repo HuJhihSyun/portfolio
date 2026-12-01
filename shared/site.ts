@@ -9,6 +9,8 @@ export const SITE = {
   jobTitle: 'Senior Front-End Engineer & Designer',
   jobTitleZh: '資深前端工程師暨網頁設計師',
   siteName: 'Syun Portfolio',
+  // 一句話介紹（Panel 右側直欄、側選單窄欄的直書文字）
+  tagline: 'Front-End Engineer × Breaker',
   locale: 'zh_TW',
   ogImage: '/og-image.jpg', // 分享卡片圖（1200×630，放在 public/）
   // 專長關鍵字（結構化資料 knowsAbout）

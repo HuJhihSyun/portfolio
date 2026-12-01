@@ -430,7 +430,7 @@
     opacity: 0.7;
   }
 
-  /* 切角按鈕（右下斜切，同站內 My Portfolio 標籤）：外框版 / 實心版 */
+  /* 切角按鈕（右下斜切，同站內左上角的品牌標籤）：外框版 / 實心版 */
   .btn-bevel {
     --bevel: 10px;
     position: relative;

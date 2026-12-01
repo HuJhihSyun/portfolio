@@ -369,7 +369,7 @@ button.addEventListener('click', scramble)`
       {
         id: 'h-tweak',
         type: 'header',
-        data: { text: '可嘗試跳整的部分', level: 2 }
+        data: { text: '可嘗試調整的部分', level: 2 }
       },
       {
         id: 'tweak-list',

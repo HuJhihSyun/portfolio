@@ -135,11 +135,8 @@
     return dates.length ? fmtDate(dates[dates.length - 1]!) : '—'
   })
 
-  // 內文：貼文的第一行已作為標題，其餘行放在卡片內文；
-  // 亂碼效果以 v-html 輸出，先把 < > & 換成外觀相近的全形字元，避免內文被當成 HTML
-  const safe = (text: string) => text.replace(/[<>&]/g, (c) => ({ '<': '‹', '>': '›', '&': '＆' })[c]!)
-  const bodyText = (item: GalleryItem | undefined) =>
-    item ? safe(item.caption.split('\n').slice(1).join('\n').trim()) : ''
+  // 內文：貼文的第一行已作為標題，其餘行放在卡片內文（亂碼效果以 v-html 輸出，useTextScramble 會逐字跳脫，內文不會被當成 HTML）
+  const bodyText = (item: GalleryItem | undefined) => (item ? item.caption.split('\n').slice(1).join('\n').trim() : '')
 
   const { output: titleOut, setText: setTitle } = useTextScramble({ duration: 24 })
   const { output: descOut, setText: setDesc } = useTextScramble({ duration: 30 })
@@ -493,7 +490,8 @@
           { rotation: -5, duration: LEAVE - FRAME * 0.4, ease: 'power1.in', immediateRender: false },
           at + FRAME
         )
-      if (tint) tl.fromTo(tint, { autoAlpha: 0 }, { autoAlpha: 0.65, duration: FRAME + LEAVE, immediateRender: false }, at)
+      if (tint)
+        tl.fromTo(tint, { autoAlpha: 0 }, { autoAlpha: 0.65, duration: FRAME + LEAVE, immediateRender: false }, at)
     }
     SLIDES.forEach((_, i) => {
       const prev = i === 0 ? mainTile : slideEls.value[i - 1]
@@ -888,7 +886,10 @@
               class="slide-media"
               loading="lazy"
             />
-            <span :ref="(el) => (slideTints[i] = el as HTMLElement)" class="scene-tint invisible absolute inset-0"></span>
+            <span
+              :ref="(el) => (slideTints[i] = el as HTMLElement)"
+              class="scene-tint invisible absolute inset-0"
+            ></span>
           </TechFrame>
         </div>
         <!-- 主圖展開後：壓暗（上方讓 Panel 頂列與 HUD 可讀）＋左上角 HUD 說明

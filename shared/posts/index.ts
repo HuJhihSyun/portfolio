@@ -88,7 +88,10 @@ export const readingMinutes = (post: Post) => {
       const text = blockText(block)
       // 中日韓漢字（Unicode U+3400～U+9FFF）
       const cjk = (text.match(/[㐀-鿿]/g) ?? []).length
-      const words = text.replace(/[㐀-鿿]/g, ' ').split(/\s+/).filter(Boolean).length
+      const words = text
+        .replace(/[㐀-鿿]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean).length
       minutes += cjk / 400 + words / 200
     }
   }

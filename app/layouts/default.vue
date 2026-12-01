@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useGlobalLoading } from '@/composables/useGlobalLoading'
-  const { start: globalLoadingStart, finish: globalLoadingFinish } = useGlobalLoading()
+  const { start: globalLoadingStart } = useGlobalLoading()
 
   globalLoadingStart()
 </script>

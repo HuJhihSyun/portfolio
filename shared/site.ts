@@ -41,8 +41,7 @@ export const PAGES = {
   articles: {
     path: '/articles',
     title: () => `Articles｜${displayName()} 的前端開發與互動設計筆記`,
-    description: () =>
-      `${displayName()} 的 Articles：前端開發（Vue / Nuxt）、GSAP 互動動畫與網頁設計的筆記與心得。`
+    description: () => `${displayName()} 的 Articles：前端開發（Vue / Nuxt）、GSAP 互動動畫與網頁設計的筆記與心得。`
   },
   gallery: {
     path: '/gallery',

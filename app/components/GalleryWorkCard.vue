@@ -57,8 +57,8 @@
   const year = computed(() => (props.item.date ? new Date(props.item.date).getFullYear() : ''))
   const number = computed(() => String(props.index + 1).padStart(2, '0'))
 
-  const { output: titleOut, setText } = useTextScramble({ duration: 18 })
-  titleOut.value = props.item.title
+  const { output: titleOut, setText, show: showTitle } = useTextScramble({ duration: 18 })
+  showTitle(props.item.title)
   const play = () => setText(props.item.title)
 
   defineExpose({ play })

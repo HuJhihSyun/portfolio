@@ -33,7 +33,12 @@
   let coveredAt = 0
 
   const boxes = () => [...(root.value?.querySelectorAll<HTMLElement>('.pt-box') ?? [])]
-  const stagger = () => ({ amount: SWEEP, grid: [rows.value, cols.value] as [number, number], from: 'start' as const, axis: 'x' as const })
+  const stagger = () => ({
+    amount: SWEEP,
+    grid: [rows.value, cols.value] as [number, number],
+    from: 'start' as const,
+    axis: 'x' as const
+  })
 
   // 方塊盡量接近正方形：寬度切成固定欄數（行動版較少），列數依畫面高度換算
   const layout = () => {
@@ -61,7 +66,11 @@
         await gsap.fromTo(root.value, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 })
         gsap.set(boxes(), { scale: 1 })
       } else {
-        await gsap.fromTo(boxes(), { scale: 0 }, { scale: 1, duration: BOX_DUR, ease: 'power2.out', stagger: stagger() })
+        await gsap.fromTo(
+          boxes(),
+          { scale: 0 },
+          { scale: 1, duration: BOX_DUR, ease: 'power2.out', stagger: stagger() }
+        )
       }
       coveredAt = performance.now()
     })()

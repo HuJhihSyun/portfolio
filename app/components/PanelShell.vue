@@ -80,7 +80,8 @@
         <span class="progress-fill" aria-hidden="true"></span>
         <span class="progress-edge" aria-hidden="true"></span>
         <div class="relative flex flex-1 items-center justify-center">
-          <span class="text-[11px] leading-5 md:leading-8 md:text-xs font-normal [writing-mode:vertical-rl] uppercase"
+          <span
+            class="text-[11px] leading-5 md:leading-8 md:text-xs font-normal [writing-mode:vertical-rl] uppercase"
             >{{ SITE.tagline }}</span
           >
         </div>

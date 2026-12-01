@@ -525,7 +525,7 @@
         <!-- 正面：第一、二幕的主視覺 -->
         <div ref="bgFront" class="absolute inset-0">
           <TechFrame
-            :strokeWidth="0"
+            :stroke-width="0"
             :top-left="bgCorners.topLeft"
             :top-right="bgCorners.topRight"
             :bottom-right="bgCorners.bottomRight"
@@ -556,7 +556,7 @@
         <!-- 背面：第三幕滿版背景（預先翻 180°，卡片翻完後正好轉正；翻到側面前保持隱藏） -->
         <div ref="bgBack" class="absolute inset-0 rotate-y-180 invisible opacity-0">
           <TechFrame
-            :strokeWidth="0"
+            :stroke-width="0"
             :top-left="bgCorners.topLeft"
             :top-right="bgCorners.topRight"
             :bottom-right="bgCorners.bottomRight"

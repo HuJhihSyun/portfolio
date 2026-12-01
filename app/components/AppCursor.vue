@@ -214,7 +214,11 @@
     if (e.pointerType !== 'mouse') return
     if (pressed.value && ripple.value && ring.value) {
       gsap.set(ripple.value, { x: gsap.getProperty(ring.value, 'x'), y: gsap.getProperty(ring.value, 'y') })
-      gsap.fromTo(ripple.value, { scale: 0.5, autoAlpha: 0.9 }, { scale: 1.8, autoAlpha: 0, duration: 0.6, ease: 'power2.out' })
+      gsap.fromTo(
+        ripple.value,
+        { scale: 0.5, autoAlpha: 0.9 },
+        { scale: 1.8, autoAlpha: 0, duration: 0.6, ease: 'power2.out' }
+      )
     }
     pressed.value = false
     refreshStatus()

@@ -93,27 +93,10 @@
           :x2="l.x2"
           :y2="l.y2"
           stroke-width="1.2"
-         
         />
-        <path
-          class="draw is-slow"
-          :style="{ '--d': '0.2s' }"
-          :d="arcPath"
-          pathLength="1"
-          stroke-width="1.2"
-         
-        />
+        <path class="draw is-slow" :style="{ '--d': '0.2s' }" :d="arcPath" pathLength="1" stroke-width="1.2" />
         <g class="fade" :style="{ '--d': '0.9s' }">
-          <line
-            v-for="(t, i) in arcTicks"
-            :key="i"
-            :x1="t.x1"
-            :y1="t.y1"
-            :x2="t.x2"
-            :y2="t.y2"
-            stroke-width="1.2"
-           
-          />
+          <line v-for="(t, i) in arcTicks" :key="i" :x1="t.x1" :y1="t.y1" :x2="t.x2" :y2="t.y2" stroke-width="1.2" />
         </g>
       </g>
       <!-- 準星：依序由中心放大閃現，第一個持續緩慢閃爍 -->

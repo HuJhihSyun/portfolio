@@ -2,12 +2,16 @@
   "name": "portfolio",
   "type": "module",
   "private": true,
+  "description": "Personal portfolio of Jhih-Syun Hu (Syun) — Nuxt 4, GSAP scroll storytelling and Three.js.",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "nuxt typecheck"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.1",
@@ -22,15 +26,15 @@
   },
   "packageManager": "pnpm@10.15.0+sha512.486ebc259d3e999a4e8691ce03b5cac4a71cbeca39372a9b762cb500cfdf0873e2cb16abe3d951b1ee2cf012503f027b98b6584e4df22524e0c7450d9ec7aa7b",
   "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
     "@types/nodemailer": "^8.0.2",
     "@types/three": "^0.184.1",
-    "@typescript-eslint/eslint-plugin": "^8.61.1",
-    "@typescript-eslint/parser": "^8.61.1",
     "eslint": "^10.5.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.6",
-    "eslint-plugin-vue": "^10.9.2",
     "prettier": "^3.8.4",
-    "sass-embedded": "^1.100.0"
+    "sass-embedded": "^1.100.0",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.3.14"
   }
 }

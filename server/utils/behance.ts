@@ -133,7 +133,9 @@ export const fetchBehanceWorks = async (username: string, extra: string[] = []):
   )
 
   const known = new Set(latest.map((work) => work.id))
-  const extraIds = extra.map((entry) => projectId(entry) || entry.trim()).filter((id) => /^\d+$/.test(id) && !known.has(id))
+  const extraIds = extra
+    .map((entry) => projectId(entry) || entry.trim())
+    .filter((id) => /^\d+$/.test(id) && !known.has(id))
   const older = (await Promise.all([...new Set(extraIds)].map(fetchEmbed))).filter((work) => work !== null)
 
   return [...latest, ...older]

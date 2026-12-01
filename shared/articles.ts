@@ -34,7 +34,10 @@ const CHAPTERS: ArticleChapter[] = [
     intro:
       'Notes from building large Vue / Nuxt products — architecture, performance budgets and the small decisions that keep a codebase calm as it grows.',
     icon: 'code',
-    note: { heading: 'Why write it down', text: 'Most lessons are learned in the middle of a deadline. Writing them down is how they survive the next project.' },
+    note: {
+      heading: 'Why write it down',
+      text: 'Most lessons are learned in the middle of a deadline. Writing them down is how they survive the next project.'
+    },
     tags: ['Vue', 'Nuxt', 'TypeScript', 'Performance'],
     articles: [] // 已發佈的文章由 shared/posts 自動帶入（見下方 ARTICLE_CHAPTERS）
   },
@@ -46,7 +49,10 @@ const CHAPTERS: ArticleChapter[] = [
     intro:
       'Scroll storytelling with GSAP — timelines, scrubbing and the math behind interactions that feel smooth instead of busy.',
     icon: 'wave',
-    note: { heading: 'Motion with a purpose', text: 'Every animation on this site answers one question: what should the eye look at next?' },
+    note: {
+      heading: 'Motion with a purpose',
+      text: 'Every animation on this site answers one question: what should the eye look at next?'
+    },
     tags: ['GSAP', 'ScrollTrigger', 'Three.js', 'Canvas'],
     articles: [] // 已發佈的文章由 shared/posts 自動帶入（見下方 ARTICLE_CHAPTERS）
   },
@@ -58,7 +64,10 @@ const CHAPTERS: ArticleChapter[] = [
     intro:
       'Layout systems, typography and the TechFrame language — designing in the browser when the designer and the developer are the same person.',
     icon: 'frame',
-    note: { heading: 'Design in code', text: 'Corners, lines and grids that are cheap to change are the ones that get iterated on.' },
+    note: {
+      heading: 'Design in code',
+      text: 'Corners, lines and grids that are cheap to change are the ones that get iterated on.'
+    },
     tags: ['UI', 'Typography', 'Layout', 'SVG'],
     articles: [
       {
@@ -81,9 +90,13 @@ const CHAPTERS: ArticleChapter[] = [
     index: '04',
     label: 'Notes',
     title: 'Field Notes',
-    intro: 'Breaking, mountain trails and the moments between the beats — what happens away from the keyboard, and what it teaches back.',
+    intro:
+      'Breaking, mountain trails and the moments between the beats — what happens away from the keyboard, and what it teaches back.',
     icon: 'path',
-    note: { heading: 'Off the screen', text: 'Dance taught me rhythm and patience long before code did. These notes are where the two meet.' },
+    note: {
+      heading: 'Off the screen',
+      text: 'Dance taught me rhythm and patience long before code did. These notes are where the two meet.'
+    },
     tags: ['Breaking', 'Travel', 'Life'],
     articles: [
       {

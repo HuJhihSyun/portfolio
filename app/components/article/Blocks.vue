@@ -23,9 +23,7 @@
 
   // 二級標題捲入畫面時解碼一次
   const h2Blocks = computed(() => props.blocks.filter((block) => block.type === 'header' && block.data.level === 2))
-  const scrambles = new Map(
-    h2Blocks.value.map((block) => [block.id, useTextScramble({ duration: 24 })] as const)
-  )
+  const scrambles = new Map(h2Blocks.value.map((block) => [block.id, useTextScramble({ duration: 24 })] as const))
   const played = ref(new Set<string>())
   const plainText = (html: string) => html.replace(/<[^>]*>/g, '')
 
@@ -87,7 +85,12 @@
           v-html="played.has(block.id) ? scrambles.get(block.id)!.output.value || '&nbsp;' : block.data.text"
         ></span>
       </h2>
-      <h3 v-else-if="block.type === 'header' && block.data.level === 3" :id="block.id" class="b-h3 rich" v-html="block.data.text"></h3>
+      <h3
+        v-else-if="block.type === 'header' && block.data.level === 3"
+        :id="block.id"
+        class="b-h3 rich"
+        v-html="block.data.text"
+      ></h3>
       <h4 v-else-if="block.type === 'header'" :id="block.id" class="b-h4 rich" v-html="block.data.text"></h4>
 
       <!-- 段落 -->

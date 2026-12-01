@@ -14,11 +14,12 @@
   const props = withDefaults(
     defineProps<{
       text: string
+      label?: string // 按鈕的無障礙名稱（點擊行為與文字不同時使用，例如 404 頁「回到首頁」）；未設定時用 text
       repeat?: number // 文字繞圈重複的次數
       speed?: number // 一般轉速（度 / 秒）
       hoverSpeed?: number // hover 時的轉速（度 / 秒）
     }>(),
-    { repeat: 1, speed: 24, hoverSpeed: 110 }
+    { label: undefined, repeat: 1, speed: 24, hoverSpeed: 110 }
   )
 
   defineEmits<{ click: [] }>()
@@ -99,7 +100,7 @@
     type="button"
     class="text-ring"
     :class="{ 'is-static': !interactive }"
-    :aria-label="text"
+    :aria-label="label ?? text"
     :aria-hidden="!interactive || undefined"
     :tabindex="interactive ? undefined : -1"
     @click="interactive && $emit('click')"
@@ -116,8 +117,10 @@
             :key="i"
             :ref="(el) => (charEls[i] = el as HTMLElement)"
             class="ring-char"
-            :style="{ transform: `rotateY(${i * step}deg) translateZ(var(--radius)) rotateX(var(--ring-lay, 0deg)) scaleY(1.35)` }"
-            >{{ char === ' ' ? ' ' : char }}</span
+            :style="{
+              transform: `rotateY(${i * step}deg) translateZ(var(--radius)) rotateX(var(--ring-lay, 0deg)) scaleY(1.35)`
+            }"
+            >{{ char === ' ' ? '\u00a0' : char }}</span
           >
         </span>
       </span>

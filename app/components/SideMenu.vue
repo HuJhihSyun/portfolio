@@ -16,7 +16,9 @@
     Math.max(
       0,
       // 子頁面（例如 /articles/xxx）也標示所屬的分頁
-      navList.findIndex((item) => item.to === route.path || (item.to && item.to !== '/' && route.path.startsWith(`${item.to}/`)))
+      navList.findIndex(
+        (item) => item.to === route.path || (item.to && item.to !== '/' && route.path.startsWith(`${item.to}/`))
+      )
     )
   )
 

@@ -38,7 +38,13 @@
   })
 
   const prefill = computed(() =>
-    JSON.stringify({ title: props.data.title, html: props.data.html, css: props.data.css, js: props.data.js, editors: '111' })
+    JSON.stringify({
+      title: props.data.title,
+      html: props.data.html,
+      css: props.data.css,
+      js: props.data.js,
+      editors: '111'
+    })
   )
 </script>
 

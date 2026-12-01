@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue'
-  import gsap from 'gsap'
+  import type gsap from 'gsap'
 
   /**
    * SkillsBoard：第三幕（滿版背景上）的前端技能矩陣 + 經歷時間軸。

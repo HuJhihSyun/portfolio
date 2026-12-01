@@ -10,7 +10,7 @@
    * reset() 讓徽章回到初始狀態（捲回第一幕時由父層呼叫）。
    */
 
-  const props = withDefaults(defineProps<{ text?: string }>(), { text: 'About me · Scroll to explore · ' })
+  withDefaults(defineProps<{ text?: string }>(), { text: 'About me · Scroll to explore · ' })
   const emit = defineEmits<{ click: [] }>()
 
   // SVG 座標（viewBox 0 0 120 120，中心 60,60）
@@ -72,7 +72,11 @@
     leaving.kill()
     leaving = null
     gsap.set(arrow.value, { x: 0, y: 0, autoAlpha: 1 })
-    gsap.fromTo(root.value, { scale: 0.85, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: 'power2.out' })
+    gsap.fromTo(
+      root.value,
+      { scale: 0.85, autoAlpha: 0 },
+      { scale: 1, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }
+    )
     setSpeed(BASE, 0.3)
   }
 

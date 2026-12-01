@@ -200,7 +200,8 @@
                   <ol>
                     <li v-for="chapter in chapters" :key="chapter.key">
                       <button type="button" class="index-link" @click="goTo(chapter.key)">
-                        <span class="tabular-nums">{{ chapter.index }}</span>{{ chapter.title }}
+                        <span class="tabular-nums">{{ chapter.index }}</span
+                        >{{ chapter.title }}
                         <span class="index-count tabular-nums">({{ pad(chapter.articles.length) }})</span>
                       </button>
                     </li>
@@ -222,17 +223,15 @@
               <header class="ch-head p-line grid border-b-[0.5px]">
                 <div class="ch-head-main flex flex-col">
                   <p class="dot-caption"><i></i>Chapter {{ chapter.index }}</p>
-                  <h2
-                    :id="`chapter-${chapter.key}`"
-                    :ref="(el) => (titleEls[ci] = el as HTMLElement)"
-                    class="ch-title"
-                  >
+                  <h2 :id="`chapter-${chapter.key}`" :ref="(el) => (titleEls[ci] = el as HTMLElement)" class="ch-title">
                     <span class="sr-only">{{ chapter.title }}</span>
                     <span aria-hidden="true" v-html="titleScrambles[ci]!.output.value || '&nbsp;'"></span>
                   </h2>
                   <p class="ch-intro">{{ chapter.intro }}</p>
                 </div>
-                <div class="ch-head-side p-line hidden flex-col items-center justify-center md:flex md:border-l-[0.5px]">
+                <div
+                  class="ch-head-side p-line hidden flex-col items-center justify-center md:flex md:border-l-[0.5px]"
+                >
                   <svg class="ch-icon" viewBox="0 0 120 120" fill="none" stroke="currentColor" aria-hidden="true">
                     <circle class="ch-icon-orbit" cx="60" cy="60" r="57" stroke-dasharray="2 6" />
                     <circle cx="60" cy="60" r="46" />
@@ -262,12 +261,16 @@
                 <ol class="ch-items p-line md:border-l-[0.5px]">
                   <li v-for="article in chapter.articles" :key="article.title" class="ch-item p-line border-b-[0.5px]">
                     <p class="item-meta">
-                      <span class="item-status" :class="`is-${article.status}`" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span class="item-status" :class="`is-${article.status}`" aria-hidden="true"
+                        ><i></i><i></i><i></i
+                      ></span>
                       {{ STATUS_LABEL[article.status] }} · {{ article.date
                       }}<template v-if="article.readTime"> · {{ article.readTime }}</template>
                     </p>
                     <h3 class="item-title">
-                      <NuxtLink v-if="article.link" :to="article.link" class="item-title-link">{{ article.title }}</NuxtLink>
+                      <NuxtLink v-if="article.link" :to="article.link" class="item-title-link">{{
+                        article.title
+                      }}</NuxtLink>
                       <template v-else>{{ article.title }}</template>
                     </h3>
                     <p class="item-excerpt">{{ article.excerpt }}</p>

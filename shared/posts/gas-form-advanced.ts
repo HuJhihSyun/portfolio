@@ -183,7 +183,7 @@ export const gasFormAdvancedPost: Post = {
           items: [
             '<b><code>getDataRange()</code></b> 會選取所有有資料的範圍，第一列是標題，之後每列是一筆資料。用 <code>values[0]</code> 取標題、<code>values.slice(1)</code> 取資料列。',
             '<b>用 <code>getDisplayValues()</code> 而不是 <code>getValues()</code></b>：<code>getValues()</code> 會回傳試算表內部的值，日期變成 Date 物件、數字可能失去格式；<code>getDisplayValues()</code> 回傳畫面上看到的文字，轉成 JSON 時最不容易出錯。',
-            '<b>標題對照表 <code>HEADER_KEYS</code></b>：試算表的標題是中文，直接當成 JSON 的鍵，前端就得寫 <code>item[\'電子郵件\']</code>。對照表把它們換成英文鍵；沒列在表裡的欄位保留原標題，之後新增欄位也不會讓程式出錯。',
+            "<b>標題對照表 <code>HEADER_KEYS</code></b>：試算表的標題是中文，直接當成 JSON 的鍵，前端就得寫 <code>item['電子郵件']</code>。對照表把它們換成英文鍵；沒列在表裡的欄位保留原標題，之後新增欄位也不會讓程式出錯。",
             '<b>空試算表也能正常回傳</b>：只有標題列時，<code>values.slice(1)</code> 是空陣列，回傳的就是 <code>{ ok: true, data: [] }</code>，不需要另外判斷。'
           ]
         }
@@ -308,7 +308,7 @@ export const gasFormAdvancedPost: Post = {
             '<b>機器人假裝成功</b>：偵測到陷阱欄位有值時回傳 <code>ok: true</code> 但不寫入。若回傳錯誤，對方可能會調整程式再試；讓它以為成功了，反而不容易被繞過。',
             '<b>伺服器端驗證</b>：前端的 <code>required</code>、<code>type="email"</code> 只是方便使用者的提示，直接呼叫網址就能繞過，所以必填與格式要在 <code>doPost</code> 裡再檢查一次。',
             '<b>限制長度</b>：<code>slice(0, 500)</code> 避免有人塞進超長的內容。',
-            '<b>避免公式注入</b>：試算表會把 <code>=</code>、<code>+</code>、<code>-</code>、<code>@</code> 開頭的內容當成公式執行。有心人可以填入 <code>=HYPERLINK(...)</code> 之類的內容，在工作人員打開試算表時產生惡意連結。在這類內容前面加上單引號 <code>\'</code>，試算表就會把它當成純文字，單引號本身不會顯示在儲存格裡。',
+            "<b>避免公式注入</b>：試算表會把 <code>=</code>、<code>+</code>、<code>-</code>、<code>@</code> 開頭的內容當成公式執行。有心人可以填入 <code>=HYPERLINK(...)</code> 之類的內容，在工作人員打開試算表時產生惡意連結。在這類內容前面加上單引號 <code>'</code>，試算表就會把它當成純文字，單引號本身不會顯示在儲存格裡。",
             '<b>不回傳內部錯誤</b>：錯誤訊息可能透露程式結構或試算表資訊，回傳給前端的只需要一個簡單的錯誤代碼，詳細內容可以到「執行作業」查看。'
           ]
         }

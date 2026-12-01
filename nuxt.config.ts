@@ -78,5 +78,5 @@ export default defineNuxtConfig({
     '/articles/text-scramble': { redirect: { to: '/articles/text-scramble-basic', statusCode: 301 } }
   },
 
-  modules: ['nuxt-svgo-loader']
+  modules: ['nuxt-svgo-loader', '@nuxt/eslint']
 })

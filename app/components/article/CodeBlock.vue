@@ -45,7 +45,9 @@
         <AtomsHackyText :key="String(copied)" :text="copied ? 'Copied ✓' : 'Copy'" :speed="2" />
       </button>
     </figcaption>
-    <pre class="code-body"><code><span v-for="(line, i) in lines" :key="i" class="code-line"><span class="code-no" aria-hidden="true">{{ i + 1 }}</span><span class="code-text" v-html="line || ' '"></span></span></code></pre>
+    <pre
+      class="code-body"
+    ><code><span v-for="(line, i) in lines" :key="i" class="code-line"><span class="code-no" aria-hidden="true">{{ i + 1 }}</span><span class="code-text" v-html="line || ' '"></span></span></code></pre>
   </figure>
 </template>
 

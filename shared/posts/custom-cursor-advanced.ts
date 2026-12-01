@@ -407,10 +407,22 @@ requestAnimationFrame(render)`
           withHeadings: true,
           content: [
             ['寫法', '問題', '改成'],
-            ['在 <code>pointermove</code> 裡呼叫 <code>getBoundingClientRect()</code>', '強制瀏覽器立刻重新計算版面', '只在需要時（例如 hover 開始時）讀一次並快取'],
-            ['用 <code>left</code> / <code>top</code> 移動', '每次都觸發版面計算', '<code>transform: translate()</code>'],
+            [
+              '在 <code>pointermove</code> 裡呼叫 <code>getBoundingClientRect()</code>',
+              '強制瀏覽器立刻重新計算版面',
+              '只在需要時（例如 hover 開始時）讀一次並快取'
+            ],
+            [
+              '用 <code>left</code> / <code>top</code> 移動',
+              '每次都觸發版面計算',
+              '<code>transform: translate()</code>'
+            ],
             ['每格都改文字（座標、百分比）', '文字改變會觸發重繪', '數值有變才更新，或限制每格最多一次'],
-            ['在大範圍元素上用 <code>filter</code>、<code>backdrop-filter</code>、<code>box-shadow</code>', '每次移動都要重繪整個範圍', '只套用在小元素上']
+            [
+              '在大範圍元素上用 <code>filter</code>、<code>backdrop-filter</code>、<code>box-shadow</code>',
+              '每次移動都要重繪整個範圍',
+              '只套用在小元素上'
+            ]
           ]
         }
       },
@@ -509,7 +521,11 @@ requestAnimationFrame(render)`
           withHeadings: true,
           content: [
             ['屬性', '作用', '這裡的設定'],
-            ['<code>stroke-dasharray</code>', '把線條切成「實線段、空白段」交替的虛線', '設成整圈長度：一段實線剛好一整圈，後面接一樣長的空白'],
+            [
+              '<code>stroke-dasharray</code>',
+              '把線條切成「實線段、空白段」交替的虛線',
+              '設成整圈長度：一段實線剛好一整圈，後面接一樣長的空白'
+            ],
             ['<code>stroke-dashoffset</code>', '虛線的起點往後推多少', '從整圈長度（全是空白）減到 0（全是實線）']
           ]
         }

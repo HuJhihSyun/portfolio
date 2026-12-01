@@ -22,3 +22,9 @@ logs
 .env
 .env.*
 !.env.example
+
+# Work in progress（未完成的素材圖層，不納入版本控制）
+layers-wip/
+
+# Claude Code 本機設定
+.claude/

@@ -235,7 +235,14 @@
           <path :d="d" />
         </clipPath>
       </defs>
-      <path v-if="d" :d="d" :fill="fill" :stroke="stroke" :stroke-width="strokeWidth" vector-effect="non-scaling-stroke" />
+      <path
+        v-if="d"
+        :d="d"
+        :fill="fill"
+        :stroke="stroke"
+        :stroke-width="strokeWidth"
+        vector-effect="non-scaling-stroke"
+      />
     </svg>
   </div>
 </template>

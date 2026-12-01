@@ -43,7 +43,9 @@
       .sort((a, b) => b.count - a.count)
       .map((g) => ({
         ...g,
-        subs: [...g.subs.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, count]) => ({ name, count }))
+        subs: [...g.subs.entries()]
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([name, count]) => ({ name, count }))
       }))
   })
 
@@ -60,10 +62,10 @@
   const countText = (n: number) => `${pad(n)} ${n === 1 ? 'work' : 'works'}`
 
   const { output: titleOut, setText: setTitle } = useTextScramble({ duration: 24 })
-  const { output: countOut, setText: setCount } = useTextScramble({ duration: 16 })
-  const { output: chipOut, setText: setChip } = useTextScramble({ duration: 16 })
-  countOut.value = countText(props.items.length)
-  chipOut.value = filterLabel('all')
+  const { output: countOut, setText: setCount, show: showCount } = useTextScramble({ duration: 16 })
+  const { output: chipOut, setText: setChip, show: showChip } = useTextScramble({ duration: 16 })
+  showCount(countText(props.items.length))
+  showChip(filterLabel('all'))
 
   const root = ref<HTMLElement | null>(null)
   const aside = ref<HTMLElement | null>(null)
@@ -93,9 +95,20 @@
     gsap.fromTo(
       mediaEls(),
       { clipPath: 'inset(100% 0% 0% 0%)' },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'expo.out', stagger: 0.05, delay: 0.1, clearProps: 'clipPath' }
+      {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration: 0.8,
+        ease: 'expo.out',
+        stagger: 0.05,
+        delay: 0.1,
+        clearProps: 'clipPath'
+      }
     )
-    gsap.fromTo(imgEls(), { scale: 1.2 }, { scale: 1, duration: 1.1, ease: 'expo.out', stagger: 0.05, delay: 0.1, clearProps: 'scale' })
+    gsap.fromTo(
+      imgEls(),
+      { scale: 1.2 },
+      { scale: 1, duration: 1.1, ease: 'expo.out', stagger: 0.05, delay: 0.1, clearProps: 'scale' }
+    )
     cardRefs.value.forEach((card, i) => setTimeout(() => card?.play(), 150 + i * 50))
   }
 
@@ -313,13 +326,7 @@
       </div>
       <div ref="viewport" class="works-viewport relative min-h-0 flex-1 overflow-hidden">
         <ul ref="grid" class="works-grid">
-          <GalleryWorkCard
-            v-for="(item, i) in visible"
-            :key="item.id"
-            ref="cardRefs"
-            :item="item"
-            :index="i"
-          />
+          <GalleryWorkCard v-for="(item, i) in visible" :key="item.id" ref="cardRefs" :item="item" :index="i" />
         </ul>
       </div>
     </div>

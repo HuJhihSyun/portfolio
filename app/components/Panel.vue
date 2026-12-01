@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, reactive, nextTick, onMounted, onBeforeUnmount } from 'vue'
+  import { ref, reactive } from 'vue'
   import type gsap from 'gsap'
   import aboutPic from '@/assets/images/about.webp'
   import { SITE } from '#shared/site'
@@ -164,7 +164,7 @@
         <div class="w-full h-full perspective-distant">
           <div ref="characterCard" class="w-full h-full">
             <TechFrame
-              :strokeWidth="0"
+              :stroke-width="0"
               :bottom-left="{ type: 'notch', size: '50%', depth: '24px', radius: '12px', orientation: 'vertical' }"
               class="w-full h-full"
             >

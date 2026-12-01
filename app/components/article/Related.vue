@@ -25,7 +25,8 @@
             :class="{ 'is-current': item.slug === current }"
             :aria-current="item.slug === current ? 'page' : undefined"
           >
-            <span class="tabular-nums">{{ String(item.part).padStart(2, '0') }}</span>{{ item.title }}
+            <span class="tabular-nums">{{ String(item.part).padStart(2, '0') }}</span
+            >{{ item.title }}
           </NuxtLink>
         </li>
       </ol>

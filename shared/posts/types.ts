@@ -58,7 +58,15 @@ export interface DelimiterBlock {
 
 export interface DemoBlock {
   type: 'demo' // 自訂：嵌入可操作的成果（component 對應 app/components/article/demo/ 裡的元件）
-  data: { component: 'text-scramble-basic' | 'text-scramble-hover' | 'text-scramble-playground'; caption?: string }
+  data: {
+    component:
+      | 'text-scramble-basic'
+      | 'text-scramble-hover'
+      | 'text-scramble-playground'
+      | 'css-filter-playground'
+      | 'css-filter-shadow'
+    caption?: string
+  }
 }
 
 export interface CodePenBlock {

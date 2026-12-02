@@ -69,21 +69,7 @@ const CHAPTERS: ArticleChapter[] = [
       text: 'Corners, lines and grids that are cheap to change are the ones that get iterated on.'
     },
     tags: ['UI', 'Typography', 'Layout', 'SVG'],
-    articles: [
-      {
-        title: 'TechFrame: an SVG clip-path frame system',
-        excerpt: 'Round, bevel and notch corners from one component — and why ResizeObserver beats CSS for this job.',
-        date: '2027.01',
-        readTime: '7 min read',
-        status: 'draft'
-      },
-      {
-        title: 'Irregular grids that still feel organised',
-        excerpt: 'Borrowing the thin-line grids of sci-fi interfaces without losing readability.',
-        date: '2027.02',
-        status: 'planned'
-      }
-    ]
+    articles: [] // 已發佈的文章由 shared/posts 自動帶入（見下方 ARTICLE_CHAPTERS）
   },
   {
     key: 'notes',

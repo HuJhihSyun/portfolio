@@ -6,6 +6,9 @@ import { customCursorStatesPost } from './custom-cursor-states'
 import { customCursorAdvancedPost } from './custom-cursor-advanced'
 import { gasFormBasicPost } from './gas-form-basic'
 import { gasFormAdvancedPost } from './gas-form-advanced'
+import { cssFilterBasicPost } from './css-filter-basic'
+import { cssFilterShadowBlurPost } from './css-filter-shadow-blur'
+import { cssFilterCreativePost } from './css-filter-creative'
 
 export type * from './types'
 
@@ -20,7 +23,10 @@ export const POSTS: Post[] = [
   customCursorStatesPost,
   customCursorAdvancedPost,
   gasFormBasicPost,
-  gasFormAdvancedPost
+  gasFormAdvancedPost,
+  cssFilterBasicPost,
+  cssFilterShadowBlurPost,
+  cssFilterCreativePost
 ]
 
 const published = () => POSTS.filter((post) => post.status === 'published')

@@ -61,7 +61,9 @@
   const DEMOS = {
     'text-scramble-basic': resolveComponent('ArticleDemoTextScrambleBasic'),
     'text-scramble-hover': resolveComponent('ArticleDemoTextScrambleHover'),
-    'text-scramble-playground': resolveComponent('ArticleDemoTextScramblePlayground')
+    'text-scramble-playground': resolveComponent('ArticleDemoTextScramblePlayground'),
+    'css-filter-playground': resolveComponent('ArticleDemoFilterPlayground'),
+    'css-filter-shadow': resolveComponent('ArticleDemoFilterShadow')
   }
   const TONE_LABEL = { note: 'Note', tip: 'Tip', warning: 'Warning' }
 </script>

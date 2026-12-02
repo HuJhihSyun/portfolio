@@ -33,7 +33,7 @@
 | 類別 | 使用技術 |
 | --- | --- |
 | 框架 | [Nuxt 4](https://nuxt.com/)、[Vue 3](https://vuejs.org/)、TypeScript |
-| 動畫 | [GSAP](https://gsap.com/)（ScrollTrigger）、[Three.js](https://threejs.org/)（WebGL 實驗） |
+| 動畫 | [GSAP](https://gsap.com/)（ScrollTrigger） |
 | 樣式 | [Tailwind CSS v4](https://tailwindcss.com/)、SCSS |
 | 伺服器 | Nitro server routes、[Nodemailer](https://nodemailer.com/) |
 | 素材 | [nuxt-svgo-loader](https://www.npmjs.com/package/nuxt-svgo-loader)、[Lucide](https://lucide.dev/) 圖示 |
@@ -102,3 +102,18 @@ pnpm dev               # http://localhost:3000
 設計參考了以下網站：
 
 - [KPR Verse](https://www.kprverse.com/)
+
+## 封存
+
+不再使用的實驗以 git tag 保存，不留在主分支：
+
+| Tag | 內容 |
+| --- | --- |
+| `archive/practice-threejs` | `/practice` Three.js 練習頁（GLTF 模型、HDR 環境貼圖、bloom 後製） |
+
+需要時把檔案取回工作目錄：
+
+```bash
+git checkout archive/practice-threejs -- app/pages/practice.vue public/models public/venice_sunset_1k.hdr
+pnpm add three && pnpm add -D @types/three
+```

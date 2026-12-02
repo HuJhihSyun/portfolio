@@ -31,7 +31,7 @@ The personal portfolio of **Jhih-Syun Hu (Syun)**, a front-end engineer and desi
 | Area | Tools |
 | --- | --- |
 | Framework | [Nuxt 4](https://nuxt.com/), [Vue 3](https://vuejs.org/), TypeScript |
-| Animation | [GSAP](https://gsap.com/) (ScrollTrigger), [Three.js](https://threejs.org/) for WebGL experiments |
+| Animation | [GSAP](https://gsap.com/) (ScrollTrigger) |
 | Styling | [Tailwind CSS v4](https://tailwindcss.com/), SCSS |
 | Server | Nitro server routes, [Nodemailer](https://nodemailer.com/) |
 | Assets | [nuxt-svgo-loader](https://www.npmjs.com/package/nuxt-svgo-loader), [Lucide](https://lucide.dev/) icons |
@@ -100,6 +100,21 @@ All variables are optional for local development. Anything left empty falls back
 The design references these sites:
 
 - [KPR Verse](https://www.kprverse.com/)
+
+## Archive
+
+Retired experiments are kept in git tags instead of the main branch:
+
+| Tag | Contents |
+| --- | --- |
+| `archive/practice-threejs` | The `/practice` Three.js playground (GLTF model, HDR environment map, bloom post-processing) |
+
+Restore the files into your working tree:
+
+```bash
+git checkout archive/practice-threejs -- app/pages/practice.vue public/models public/venice_sunset_1k.hdr
+pnpm add three && pnpm add -D @types/three
+```
 
 ---
 

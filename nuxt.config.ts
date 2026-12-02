@@ -8,16 +8,7 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
-      include: [
-        'gsap',
-        'three',
-        'three/examples/jsm/controls/OrbitControls.js',
-        'three/examples/jsm/loaders/GLTFLoader.js',
-        'three/examples/jsm/loaders/RGBELoader.js',
-        'three/examples/jsm/postprocessing/EffectComposer.js',
-        'three/examples/jsm/postprocessing/RenderPass.js',
-        'three/examples/jsm/postprocessing/UnrealBloomPass.js'
-      ]
+      include: ['gsap']
     }
   },
 

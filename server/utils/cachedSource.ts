@@ -5,7 +5,8 @@
  *   1. live：快取在 freshFor 內直接回傳；過期則重新取得並存入快取
  *   2. stale：取不到（網路、資安工具阻擋、權杖過期、對方服務異常等）時，改用最近一次成功取得的資料（staleFor 內）
  *   3. fallback：都沒有時，回傳備用內容
- * 快取存在伺服器端的 data 儲存區（開發與一般 Node 部署為 .data/kv，已在 .gitignore）。
+ * 快取存在伺服器端的 data 儲存區（開發與一般 Node 部署為 .data/kv，已在 .gitignore；Vercel 為記憶體，見 nuxt.config.ts）。
+ * 儲存區讀寫失敗（例如部署平台的檔案系統唯讀）不影響結果：照樣回傳剛取得的資料，只是少了快取。
  */
 
 export type SourceState = 'live' | 'stale' | 'fallback'
@@ -28,14 +29,31 @@ interface CachedSourceOptions<T> {
 
 const pending = new Map<string, Promise<unknown>>() // 同一來源同一時間只取一次
 
+// 儲存區讀寫的防呆：失敗時只記錄警告，不讓整個來源跟著失敗（曾因 Vercel 唯讀檔案系統寫入失敗，導致資料明明取得成功卻改用備用內容）
+const readCache = async <T>(key: string, label: string): Promise<Cached<T> | null> => {
+  try {
+    return await useStorage('data').getItem<Cached<T>>(key)
+  } catch (err) {
+    console.warn(`[${label}] 讀取快取失敗：`, (err as Error).message)
+    return null
+  }
+}
+
+const writeCache = async <T>(key: string, label: string, value: Cached<T>) => {
+  try {
+    await useStorage('data').setItem(key, value)
+  } catch (err) {
+    console.warn(`[${label}] 寫入快取失敗（不影響本次回傳的資料）：`, (err as Error).message)
+  }
+}
+
 const defaultDescribe = (err: unknown) => {
   const e = err as { statusCode?: number; cause?: { code?: string }; message?: string }
   return e.statusCode ? `HTTP ${e.statusCode}` : (e.cause?.code ?? e.message ?? 'unknown error')
 }
 
 export const cachedSource = async <T>(opts: CachedSourceOptions<T>): Promise<{ data: T; source: SourceState }> => {
-  const storage = useStorage('data')
-  const cached = await storage.getItem<Cached<T>>(opts.key)
+  const cached = await readCache<T>(opts.key, opts.label)
   const age = cached ? Date.now() - cached.fetchedAt : Infinity
   if (cached && age < opts.freshFor) return { data: cached.data, source: 'live' }
 
@@ -46,7 +64,7 @@ export const cachedSource = async <T>(opts: CachedSourceOptions<T>): Promise<{ d
       pending.set(opts.key, job)
     }
     const data = await job
-    await storage.setItem(opts.key, { data, fetchedAt: Date.now() } satisfies Cached<T>)
+    await writeCache(opts.key, opts.label, { data, fetchedAt: Date.now() } satisfies Cached<T>)
     return { data, source: 'live' }
   } catch (err) {
     const useStale = !!cached && age < opts.staleFor

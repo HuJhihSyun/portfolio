@@ -76,7 +76,11 @@ const resolveToken = async (): Promise<string | null> => {
     console.warn('[instagram-token] 權杖檢查失敗，暫時沿用現有權杖：', graphMessage(err))
     stored = { ...stored, checkedAt: Date.now() - CHECK_INTERVAL + 60 * 60 * 1000 } // 1 小時後再試
   }
-  await storage.setItem(STORE_KEY, stored)
+  try {
+    await storage.setItem(STORE_KEY, stored)
+  } catch (err) {
+    console.warn('[instagram-token] 儲存權杖狀態失敗（不影響本次使用）：', (err as Error).message)
+  }
   return stored.token
 }
 
@@ -174,7 +178,11 @@ const findPageToken = async (token: string, { apiVersion }: AppCreds) => {
 
 /** 權杖被 Instagram 拒絕時（例如過期）呼叫：下次取用時立即重新檢查 */
 export const invalidateInstagramToken = async () => {
-  const storage = useStorage('data')
-  const stored = await storage.getItem<StoredToken>(STORE_KEY)
-  if (stored) await storage.setItem(STORE_KEY, { ...stored, checkedAt: 0 })
+  try {
+    const storage = useStorage('data')
+    const stored = await storage.getItem<StoredToken>(STORE_KEY)
+    if (stored) await storage.setItem(STORE_KEY, { ...stored, checkedAt: 0 })
+  } catch (err) {
+    console.warn('[instagram-token] 更新權杖狀態失敗：', (err as Error).message)
+  }
 }

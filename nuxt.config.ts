@@ -70,5 +70,12 @@ export default defineNuxtConfig({
     '/articles/text-scramble': { redirect: { to: '/articles/text-scramble-basic', statusCode: 301 } }
   },
 
+  // 伺服器端的 data 儲存區（Gallery 的 Instagram / Behance 快取、Instagram 權杖狀態）：
+  // 預設寫入 .data/kv，但 Vercel 的 Serverless 函式檔案系統是唯讀的，寫入會失敗；
+  // 在 Vercel 上建置時（環境變數 VERCEL=1）改用記憶體，快取在同一個函式執行個體存活期間有效
+  nitro: {
+    storage: process.env.VERCEL ? { data: { driver: 'memory' } } : {}
+  },
+
   modules: ['nuxt-svgo-loader', '@nuxt/eslint']
 })

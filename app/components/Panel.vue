@@ -17,6 +17,13 @@
   const profileText = `Senior Front-End Engineer & Designer with 5+ years of experience specializing in the Vue ecosystem (Vue/Nuxt) and high-performance e-commerce platforms. Expert in blending design with code to build immersive, interactive web experiences using GSAP and D3.js. Proven track record in optimizing web performance (LCP/CLS) and delivering scalable architectures from concept to deployment.`
   const profileText2 = `My journey into web development began at the intersection of aesthetics and logic. Early in my career, I acted as both a visual designer and front-end developer, mastering the art of storytelling through engaging interactions and rich animations with GSAP and D3.js. This dual perspective instilled in me a deep sensitivity to user experience that continues to guide my engineering decisions today.`
 
+  // 中文副摘要：英文段落下方的精簡中文（給台灣讀者），不逐句翻譯
+  // 第一幕（桌機左下角）：完整的中文介紹
+  const profileZh =
+    '資深前端工程師暨網頁設計師，擁有 5 年以上 Vue 生態系（Vue / Nuxt）與高效能電商平台的開發經驗。擅長結合設計與程式，以 GSAP、D3.js 打造沉浸式的互動網頁體驗；在網站效能（LCP / CLS）優化，以及從概念到上線的可擴充架構上，都有扎實的實戰成果。'
+  const profileZh2 =
+    '從美感與邏輯的交會點起步，早期同時擔任視覺設計與前端開發，以動畫與互動說故事；這份雙重視角，至今仍引導我做每一個技術決策。'
+
   const { output: profileOutput, setText } = useTextScramble({ duration: 40 })
   // aboutText 專用的第二組 Text Scramble（顯示 profileText2）；初始為空，下捲才解碼呈現
   const { output: aboutOutput, setText: setAboutText } = useTextScramble({ duration: 40 })
@@ -29,14 +36,31 @@
   // 開場進場狀態：初始隱藏（左上文字為空、右下標題不播 line-reveal）。
   // 等 index.vue 的開場 loading 結束後呼叫 enter() 才播進場，才能與 loading 正常銜接。
   const entered = ref(false)
+  // 第一幕中文：英文解碼完成後才淡入，英文開始解散時立即淡出。
+  // 解碼中途被捲走時，舊的 Promise 以 token 判斷作廢，避免離開第一幕後中文才冒出來
+  const heroZhShown = ref(false)
+  let heroZhToken = 0
+  const showHeroZhAfter = (decoded: Promise<void>) => {
+    const token = ++heroZhToken
+    decoded.then(() => {
+      if (token === heroZhToken) heroZhShown.value = true
+    })
+  }
+  const hideHeroZh = () => {
+    heroZhToken++
+    heroZhShown.value = false
+  }
   const enter = () => {
     entered.value = true
-    setText(profileText) // 左上 profile 文字亂數解碼進場
+    showHeroZhAfter(setText(profileText)) // 左上 profile 文字亂數解碼進場，完成後中文淡入
   }
 
   // 由 index.vue 的 ScrollTrigger 觸發：左上 article 的亂碼往空字串解散 / 還原成原文
-  const scrambleOut = () => setText('')
-  const scrambleIn = () => setText(profileText)
+  const scrambleOut = () => {
+    hideHeroZh()
+    setText('')
+  }
+  const scrambleIn = () => showHeroZhAfter(setText(profileText))
 
   // 右下 line-reveal 標題的退場狀態：true 時套用 .is-exiting（橫條再次劃過、文字淡出消失）
   const exiting = ref(false)
@@ -139,6 +163,14 @@
           <AtomsScrollBadge ref="scrollBadge" class="size-28 md:size-32" @click="emit('navigate', 'about')" />
         </div>
       </div>
+      <!-- 第一幕中文介紹：桌機版左下角，英文解碼完成後才淡入；行動版隱藏（畫面空間不足、會壓到主視覺）。
+           隱藏時只是透明、仍在版面上，pointer-events-none 避免擋住後面幾幕左下角的互動（例如 About 照片的 hover） -->
+      <p
+        class="zh-sub zh-fade is-strong pointer-events-none absolute left-0 bottom-0 hidden max-w-md p-6 md:block lg:max-w-lg"
+        :class="{ 'is-shown': heroZhShown }"
+      >
+        {{ profileZh }}
+      </p>
       <article
         class="hero-shadow absolute flex flex-col items-end right-0 bottom-0 w-full md:w-1/2 text-5xl md:text-7xl lg:text-8xl [@media(max-height:500px)]:text-5xl text-right p-4 md:p-6 leading-none"
       >
@@ -190,6 +222,7 @@
         <article ref="aboutText" class="w-full md:w-4/5 lg:w-3/5 leading-[1.6] text-sm md:leading-normal p-4 md:p-6">
           <span class="sr-only">{{ profileText2 }}</span>
           <span aria-hidden="true" v-html="aboutOutput"></span>
+          <p class="zh-sub zh-fade mt-3" :class="{ 'is-shown': nameState === 'in' }">{{ profileZh2 }}</p>
         </article>
       </div>
       <!-- 第二幕背景小圖的落點（不可見的定位參考）：index.vue 量測此元素的位置與尺寸，把背景大圖縮放到這裡。行動版為右下直式卡片，桌機版對齊右側內文、350×200 橫式 -->

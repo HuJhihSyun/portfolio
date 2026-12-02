@@ -48,6 +48,12 @@ export const PAGES = {
     title: () => `Gallery｜${displayName()} 的 Instagram 日常與創作紀錄`,
     description: () =>
       `${displayName()} 的 Gallery：Instagram 日常紀錄，包含街舞（Breaking）、城市散步，以及網站設計與互動動畫實驗的幕後片段。`
+  },
+  resume: {
+    path: '/resume',
+    title: () => `Resume｜${displayName()}｜${SITE.jobTitleZh}`,
+    description: () =>
+      `${displayName()} 的履歷：${SITE.jobTitleZh}（${SITE.jobTitle}），專精 Vue / Nuxt、GSAP 互動動畫與網站效能優化，具電商平台與品牌活動網站的設計與開發經驗。`
   }
 } as const
 
@@ -55,5 +61,6 @@ export const PAGES = {
 export const NAV_PAGES: { label: string; page: string; to: string | null }[] = [
   { label: 'Home', page: '001', to: '/' },
   { label: 'Articles', page: '002', to: '/articles' },
-  { label: 'Gallery', page: '003', to: '/gallery' }
+  { label: 'Gallery', page: '003', to: '/gallery' },
+  { label: 'Resume', page: '004', to: '/resume' }
 ]

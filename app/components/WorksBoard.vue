@@ -150,6 +150,7 @@
   const summary = {
     title: 'Selected Works',
     desc: 'Campaign sites, interactive web experiences and graphic design for brands and organizations. Scroll to browse the selection.',
+    descZh: '為品牌與機構打造的活動網站、互動體驗與平面設計。', // 中文副摘要
     specs: [
       { label: 'Projects', value: `${String(works.length).padStart(2, '0')}` },
       { label: 'Fields', value: 'Web · Campaign · Graphic' },
@@ -341,6 +342,7 @@
           <p class="mt-3 text-xs md:text-sm leading-relaxed opacity-80 max-md:[@media(max-height:700px)]:hidden">
             {{ summary.desc }}
           </p>
+          <p class="zh-sub mt-2 max-md:[@media(max-height:700px)]:hidden">{{ summary.descZh }}</p>
         </div>
 
         <!-- 環狀文字的落點（不可見的定位參考）：填補說明與規格尺規之間的空白，行動版隱藏、把高度讓給輪播。

@@ -25,7 +25,8 @@ export default withNuxt(
       'app/components/{GalleryPosts,GalleryWorks,GalleryWorkCard}.vue',
       'app/components/article/{Blocks,CodeBlock}.vue',
       'app/components/article/demo/ScrambleText.vue',
-      'app/pages/articles/*.vue'
+      'app/pages/articles/*.vue',
+      'app/pages/resume.vue'
     ],
     rules: { 'vue/no-v-html': 'off' }
   },

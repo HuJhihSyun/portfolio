@@ -29,6 +29,11 @@
     if (to && to !== route.path) navigateTo(to)
     else close()
   }
+  // 履歷：換到履歷頁（頁面提供下載 PDF）；已在履歷頁時只關閉選單
+  const openResume = () => {
+    if (route.path !== '/resume') navigateTo('/resume')
+    else close()
+  }
   // Connect 區塊的連結：取自 Footer 共用的連結資料（shared/profile.ts），依此順序排列
   const SOCIAL_ORDER = ['GitHub', 'LinkedIn', 'Instagram', 'Facebook', 'LINE']
   const socialList = SOCIAL_ORDER.map((label) => [...CAREER_LINKS, ...SOCIAL_LINKS].find((l) => l.label === label)!)
@@ -237,10 +242,10 @@
                   <span class="dot-caption"><i></i>Resume</span>
                 </div>
                 <a
-                  href="#"
+                  href="/resume"
                   class="link-hover inline-flex items-center gap-2"
                   @mouseenter="subTexts[socialList.length]?.play()"
-                  @click.prevent
+                  @click.prevent="openResume"
                 >
                   <svg viewBox="0 0 12 12" class="w-2.5 h-2.5" fill="none" stroke="currentColor" aria-hidden="true">
                     <path d="M6 1v8M2.5 5.5L6 9l3.5-3.5M1 11h10" stroke-width="1.2" />

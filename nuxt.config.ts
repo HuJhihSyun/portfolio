@@ -8,7 +8,8 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
-      include: ['gsap']
+      // 預先打包：否則開發時第一次載入用到的頁面才發現依賴，Vite 會整頁重新載入
+      include: ['gsap', 'gsap/ScrollTrigger']
     }
   },
 

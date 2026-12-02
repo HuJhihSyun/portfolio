@@ -20,3 +20,59 @@ body {
   background-color: #EEE;
   margin: 0;padding: 0;
 }
+/* 中文副摘要：首頁各幕英文段落下方的精簡中文說明（字級較小、半透明）。
+   放在 components layer：同一元素上的 Tailwind 工具類（例如 text-[11px]）可以覆蓋這裡的預設值 */
+@layer components {
+  .zh-sub {
+    font-size: 11px;
+    line-height: 1.75;
+    letter-spacing: 0.02em;
+    opacity: 0.55;
+  }
+
+  @media (min-width: 768px) {
+    .zh-sub {
+      font-size: 12px;
+    }
+  }
+
+  /* 壓在照片上的文字（第一幕）：半透明改由文字顏色處理、元素本身不透明，
+     深色光暈才不會跟著變淡，在花紋複雜的背景上也看得清楚 */
+  .zh-sub.is-strong {
+    color: color-mix(in srgb, currentColor 72%, transparent);
+    /* 陰影色取 Panel 背景色（同第一幕英文的 .hero-shadow）：近身描邊 ＋ 較寬的柔光壓暗 */
+    text-shadow:
+      0 0 2px var(--panel-bg, #000),
+      0 0 4px var(--panel-bg, #000),
+      0 0 14px color-mix(in srgb, var(--panel-bg, #000) 80%, transparent);
+  }
+
+  /* 不需要進退場動畫時直接顯示；有 .zh-fade 時交給下方的淡入規則（隱藏狀態才不會被這裡蓋掉） */
+  .zh-sub.is-strong:not(.zh-fade) {
+    opacity: 1;
+  }
+
+  /* 隨英文的解碼動畫一起進退場：英文開始解碼後稍晚淡入，退場時淡出；始終佔著版面高度，不影響其他元素的量測 */
+  .zh-fade {
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity 0.6s ease 0.3s,
+      translate 0.6s ease 0.3s;
+  }
+
+  .zh-fade.is-shown {
+    opacity: 0.55;
+    translate: 0 0;
+  }
+
+  .zh-fade.is-strong.is-shown {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zh-fade {
+      transition: none;
+    }
+  }
+}

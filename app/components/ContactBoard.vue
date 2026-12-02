@@ -201,9 +201,13 @@
                 ></span>
               </h2>
             </div>
-            <p class="max-w-sm text-xs leading-relaxed opacity-80 md:text-sm">
-              Have a role, a project or just want to say hi? Drop a message and I'll get back to you soon.
-            </p>
+            <div class="max-w-sm">
+              <p class="text-xs leading-relaxed opacity-80 md:text-sm">
+                Have a role, a project or just want to say hi? Drop a message and I'll get back to you soon.
+              </p>
+              <!-- 中文副摘要 -->
+              <p class="zh-sub mt-2">工作機會、接案合作，或只是想打聲招呼，都歡迎與我聯繫。</p>
+            </div>
           </div>
 
           <form class="contact-form pointer-events-auto md:col-span-7" @submit.prevent="onSubmit">

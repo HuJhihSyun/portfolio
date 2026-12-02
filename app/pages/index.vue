@@ -238,9 +238,10 @@
   // 依斷點建立主 timeline（由 gsap.matchMedia 呼叫；跨越斷點時自動 revert 舊的並重建）
   const buildTimeline = (isMobile: boolean) => {
     const refs = panelRef.value?.$refs
+    if (!refs) return // Panel 尚未掛載時不建立（正常流程中不會發生）
     sectionTimes.about = ACT2 + ACT2_IN + 0.3 // 第二幕轉場完成後稍往前一點，讓名字 Block Reveal 與自我介紹解碼完整播出
     // 第二幕小圖落點（視窗座標）；以函式值傳給補間，搭配 invalidateOnRefresh 在視窗尺寸變更時重新量測
-    const slotRect = () => refs!.bgSlot.getBoundingClientRect()
+    const slotRect = () => refs.bgSlot.getBoundingClientRect()
 
     // 所有動畫排在同一條主 timeline、由單一 ScrollTrigger 驅動。
     // 先排好補間、依總長設定捲動空間，最後才建立 ScrollTrigger（確保量測到正確的捲動範圍）
@@ -279,22 +280,22 @@
       .fromTo(cornerProgress, { value: 0 }, { value: 1 }, ACT2)
       .fromTo(themeProgress, { value: 0 }, { value: 1 }, ACT2)
       // 左上 profile 文字：淡出
-      .fromTo(refs?.headerText, { opacity: 1 }, { opacity: 0 }, ACT2)
+      .fromTo(refs.headerText, { opacity: 1 }, { opacity: 0 }, ACT2)
       // 角色欄整體淡入
-      .fromTo(refs?.characterWrap, { opacity: 0 }, { opacity: 1 }, ACT2)
+      .fromTo(refs.characterWrap, { opacity: 0 }, { opacity: 1 }, ACT2)
       // 角色卡片：以中心為軸翻轉進入
       .fromTo(
-        refs?.characterCard,
+        refs.characterCard,
         { rotationY: -180, opacity: 0 },
         { rotationY: 0, opacity: 1, transformOrigin: 'center' },
         ACT2
       )
-      .fromTo(refs?.aboutWrap, { opacity: 0 }, { opacity: 1 }, ACT2)
+      .fromTo(refs.aboutWrap, { opacity: 0 }, { opacity: 1 }, ACT2)
 
       // ── 第三幕：第二幕內容退場 ──
       // 角色卡片沿同方向繼續翻出、角色欄與右側區塊淡出
-      .to(refs?.characterCard, { rotationY: 180, opacity: 0, duration: 0.6 }, ACT3)
-      .to([refs?.characterWrap, refs?.aboutWrap], { opacity: 0, duration: 0.5 }, ACT3)
+      .to(refs.characterCard, { rotationY: 180, opacity: 0, duration: 0.6 }, ACT3)
+      .to([refs.characterWrap, refs.aboutWrap], { opacity: 0, duration: 0.5 }, ACT3)
 
       // ── 第三幕：小圖立體翻轉 + 放大成滿版背景 ──
       .to(
@@ -405,7 +406,7 @@
 
     // ── 環狀文字：桌機版第四幕停在右欄落點，第五幕隨捲動翻滾著飛到底部、放大，字逐漸平躺成俯視的文字環，淡化成背景點綴；
     //    行動版第四幕沒有落點，第五幕才直接在底部淡入。位置以 Panel 內容區（main）為基準換算 ──
-    const mainRect = () => refs!.mainEl.getBoundingClientRect()
+    const mainRect = () => refs.mainEl.getBoundingClientRect()
     const ringStart = () => {
       const r = panel!.works!.ringSlotRect()
       const m = mainRect()
@@ -424,7 +425,7 @@
     const tiltFrom = isMobile ? tiltEnd : { x: -16, z: -8, lay: 0 }
     ringAt = isMobile ? ACT5 + ACT5_IN / 2 : FLIP2_MID
     tl.fromTo(
-      refs?.ringFloat ?? null,
+      refs.ringFloat ?? null,
       {
         left: () => ringFrom().left,
         top: () => ringFrom().top,
@@ -446,14 +447,14 @@
       ACT5
     )
       .fromTo(
-        refs?.ringFade ?? null,
+        refs.ringFade ?? null,
         { opacity: isMobile ? RING_END_ALPHA : 1 },
         { opacity: RING_END_ALPHA, duration: RING_FLY },
         ACT5
       )
       // 進場：桌機版隨第四幕右欄縮放淡入，行動版於第五幕深色底升起一半後淡入
       .fromTo(
-        refs?.ringFloat ?? null,
+        refs.ringFloat ?? null,
         { autoAlpha: 0, scale: isMobile ? 1 : 0.85 },
         { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'power2.out' },
         isMobile ? ACT5 + ACT5_IN / 2 : FLIP2_MID + 0.4

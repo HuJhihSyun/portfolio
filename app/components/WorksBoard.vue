@@ -232,8 +232,13 @@
     tl.fromTo(root.value, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -40, duration: 0.6, immediateRender: false }, at)
   }
 
-  const enter = () => setText(summary.title) // 區塊標題亂數解碼進場
-  const leave = () => setText('') // 標題亂碼解散
+  // 區塊標題亂數解碼進場 / 亂碼解散；中文副摘要等標題解碼完成後才淡入，離開時淡出
+  const { shown: descZhShown, showAfter: showDescZhAfter, hide: hideDescZh } = useZhToggle()
+  const enter = () => showDescZhAfter(setText(summary.title))
+  const leave = () => {
+    hideDescZh()
+    setText('')
+  }
 
   defineExpose({ addTo, addOutro, enter, leave, slotRect, ringSlotRect })
 </script>
@@ -342,7 +347,11 @@
           <p class="mt-3 text-xs md:text-sm leading-relaxed opacity-80 max-md:[@media(max-height:700px)]:hidden">
             {{ summary.desc }}
           </p>
-          <p class="zh-sub mt-2 max-md:[@media(max-height:700px)]:hidden">{{ summary.descZh }}</p>
+          <!-- 中文副摘要：外層是 introWrap 的子元素，由主 timeline 依序浮現（GSAP 會直接寫入透明度）；
+               內層的淡入另外交給 .zh-fade，才不會被 GSAP 的行內樣式蓋掉 -->
+          <div class="mt-2 max-md:[@media(max-height:700px)]:hidden">
+            <p class="zh-sub zh-fade" :class="{ 'is-shown': descZhShown }">{{ summary.descZh }}</p>
+          </div>
         </div>
 
         <!-- 環狀文字的落點（不可見的定位參考）：填補說明與規格尺規之間的空白，行動版隱藏、把高度讓給輪播。

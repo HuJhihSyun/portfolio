@@ -60,6 +60,7 @@
   let ro: ResizeObserver | null = null
   onMounted(() => {
     ro = new ResizeObserver(([entry]) => {
+      if (!entry) return
       const box = entry.contentRect
       w.value = box.width
       h.value = box.height
@@ -156,9 +157,10 @@
     const nodes: string[] = []
 
     for (let i = 0; i < n; i++) {
-      const prev = verts[(i - 1 + n) % n]
-      const cur = verts[i]
-      const next = verts[(i + 1) % n]
+      // 索引取模後一定落在 0 ~ n-1，頂點必定存在
+      const prev = verts[(i - 1 + n) % n]!
+      const cur = verts[i]!
+      const next = verts[(i + 1) % n]!
 
       const u1x = cur.x - prev.x
       const u1y = cur.y - prev.y

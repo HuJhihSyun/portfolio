@@ -36,20 +36,9 @@
   // 開場進場狀態：初始隱藏（左上文字為空、右下標題不播 line-reveal）。
   // 等 index.vue 的開場 loading 結束後呼叫 enter() 才播進場，才能與 loading 正常銜接。
   const entered = ref(false)
-  // 第一幕中文：英文解碼完成後才淡入，英文開始解散時立即淡出。
-  // 解碼中途被捲走時，舊的 Promise 以 token 判斷作廢，避免離開第一幕後中文才冒出來
-  const heroZhShown = ref(false)
-  let heroZhToken = 0
-  const showHeroZhAfter = (decoded: Promise<void>) => {
-    const token = ++heroZhToken
-    decoded.then(() => {
-      if (token === heroZhToken) heroZhShown.value = true
-    })
-  }
-  const hideHeroZh = () => {
-    heroZhToken++
-    heroZhShown.value = false
-  }
+  // 中文副摘要：英文解碼完成後才淡入、離開時淡出（useZhToggle，見 composables）
+  const { shown: heroZhShown, showAfter: showHeroZhAfter, hide: hideHeroZh } = useZhToggle() // 第一幕
+  const { shown: aboutZhShown, showAfter: showAboutZhAfter, hide: hideAboutZh } = useZhToggle() // 第二幕 About
   const enter = () => {
     entered.value = true
     showHeroZhAfter(setText(profileText)) // 左上 profile 文字亂數解碼進場，完成後中文淡入
@@ -82,10 +71,11 @@
   const nameState = ref<'hidden' | 'in' | 'out'>('hidden') // hidden=初始隱藏、in=進場、out=退場
   const aboutIn = () => {
     nameState.value = 'in' // nameWrap 播 Block Reveal 進場
-    setAboutText(profileText2) // aboutText 以亂數解碼呈現 profileText2
+    showAboutZhAfter(setAboutText(profileText2)) // aboutText 以亂數解碼呈現 profileText2，完成後中文淡入
   }
   const aboutOut = () => {
     nameState.value = 'out' // nameWrap 播 Block Reveal 退場
+    hideAboutZh()
     setAboutText('') // aboutText 亂數解散成空
   }
 
@@ -222,7 +212,7 @@
         <article ref="aboutText" class="w-full md:w-4/5 lg:w-3/5 leading-[1.6] text-sm md:leading-normal p-4 md:p-6">
           <span class="sr-only">{{ profileText2 }}</span>
           <span aria-hidden="true" v-html="aboutOutput"></span>
-          <p class="zh-sub zh-fade mt-3" :class="{ 'is-shown': nameState === 'in' }">{{ profileZh2 }}</p>
+          <p class="zh-sub zh-fade mt-3" :class="{ 'is-shown': aboutZhShown }">{{ profileZh2 }}</p>
         </article>
       </div>
       <!-- 第二幕背景小圖的落點（不可見的定位參考）：index.vue 量測此元素的位置與尺寸，把背景大圖縮放到這裡。行動版為右下直式卡片，桌機版對齊右側內文、350×200 橫式 -->

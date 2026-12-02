@@ -94,11 +94,14 @@
     }
   }
 
+  // 中文副摘要：「Let's talk.」兩行都解碼完成後才淡入，離開時淡出
+  const { shown: introZhShown, showAfter: showIntroZhAfter, hide: hideIntroZh } = useZhToggle()
   const enter = () => {
-    headingScrambles.forEach((h, i) => h.setText(headingLines[i]!))
+    showIntroZhAfter(Promise.all(headingScrambles.map((h, i) => h.setText(headingLines[i]!))))
     consoleTexts.forEach((t, i) => t.play(200 + i * 220))
   }
   const leave = () => {
+    hideIntroZh()
     headingScrambles.forEach((h) => h.setText(''))
     consoleTexts.forEach((t) => t.hide())
   }
@@ -206,7 +209,9 @@
                 Have a role, a project or just want to say hi? Drop a message and I'll get back to you soon.
               </p>
               <!-- 中文副摘要 -->
-              <p class="zh-sub mt-2">工作機會、接案合作，或只是想打聲招呼，都歡迎與我聯繫。</p>
+              <p class="zh-sub zh-fade mt-2" :class="{ 'is-shown': introZhShown }">
+                工作機會、接案合作，或只是想打聲招呼，都歡迎與我聯繫。
+              </p>
             </div>
           </div>
 

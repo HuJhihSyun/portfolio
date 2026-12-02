@@ -26,7 +26,7 @@
   let frameId = 0
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const randomChar = () => CHARS[Math.floor(Math.random() * CHARS.length)]
+  const randomChar = () => CHARS.charAt(Math.floor(Math.random() * CHARS.length))
 
   const stop = () => {
     cancelAnimationFrame(frameId)

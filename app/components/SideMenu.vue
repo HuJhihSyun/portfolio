@@ -258,14 +258,12 @@
                 </a>
               </div>
 
-              <!-- 語系 / 版權 -->
+              <!-- 版權（左欄留空，對齊上方各列的標籤欄；語系切換尚未製作，先不顯示） -->
               <div
                 :ref="(el) => (subRows[2] = el as HTMLElement)"
                 class="section items-center h-11 md:h-12 py-0! text-[10px]"
               >
-                <div class="section-left">
-                  <span>ZH-TW ⌄</span>
-                </div>
+                <div class="section-left"></div>
                 <span class="opacity-40">© 2026 Syun</span>
               </div>
             </div>

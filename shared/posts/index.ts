@@ -9,6 +9,7 @@ import { gasFormAdvancedPost } from './gas-form-advanced'
 import { cssFilterBasicPost } from './css-filter-basic'
 import { cssFilterShadowBlurPost } from './css-filter-shadow-blur'
 import { cssFilterCreativePost } from './css-filter-creative'
+import { bulletJournalPreparationPost } from './bullet-journal-preparation'
 
 export type * from './types'
 
@@ -26,7 +27,8 @@ export const POSTS: Post[] = [
   gasFormAdvancedPost,
   cssFilterBasicPost,
   cssFilterShadowBlurPost,
-  cssFilterCreativePost
+  cssFilterCreativePost,
+  bulletJournalPreparationPost
 ]
 
 const published = () => POSTS.filter((post) => post.status === 'published')

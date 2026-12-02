@@ -84,21 +84,7 @@ const CHAPTERS: ArticleChapter[] = [
       text: 'Dance taught me rhythm and patience long before code did. These notes are where the two meet.'
     },
     tags: ['Breaking', 'Travel', 'Life'],
-    articles: [
-      {
-        title: 'What a cypher taught me about code review',
-        excerpt: 'Taking turns, reading the room and giving feedback that keeps people dancing.',
-        date: '2027.01',
-        readTime: '5 min read',
-        status: 'draft'
-      },
-      {
-        title: 'Notes from a waterfall trail',
-        excerpt: 'A slow day outside, and why the best ideas show up when you stop looking for them.',
-        date: '2027.02',
-        status: 'planned'
-      }
-    ]
+    articles: [] // 已發佈的文章由 shared/posts 自動帶入（見下方 ARTICLE_CHAPTERS）
   }
 ]
 

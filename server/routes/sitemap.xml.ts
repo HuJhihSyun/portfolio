@@ -6,7 +6,7 @@ import { POSTS } from '#shared/posts'
  * 網址以 NUXT_PUBLIC_SITE_URL 為準，未設定時以目前請求的網址推算。
  */
 export default defineEventHandler((event) => {
-  const base = (String(useRuntimeConfig(event).public.siteUrl || '') || getRequestURL(event).origin).replace(/\/$/, '')
+  const base = siteBase(event)
   const pages = Object.values(PAGES).map((page) => `  <url>\n    <loc>${base}${page.path}</loc>\n  </url>`)
   const posts = POSTS.filter((post) => post.status === 'published').map(
     (post) =>

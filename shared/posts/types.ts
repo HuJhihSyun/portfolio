@@ -106,7 +106,7 @@ export interface Post {
   category: 'frontend' | 'motion' | 'design' | 'notes' // 對應 Articles 頁的分類（shared/articles.ts）
   tags: string[]
   author: { name: string; url?: string }
-  publishedAt: string // ISO 8601
+  publishedAt: string // ISO 8601；草稿改為發佈時要更新成實際發佈日，RSS 閱讀器依此排序（見 server/routes/rss.xml.ts）
   updatedAt?: string
   cover?: { src: string; alt: string }
   status: 'published' | 'draft'

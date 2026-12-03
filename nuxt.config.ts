@@ -30,7 +30,9 @@ export default defineNuxtConfig({
         // （ICO 標 sizes="32x32"，Chrome 才不會優先選 ICO 而忽略 SVG）
         { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        // 文章 RSS 訂閱的自動偵測：閱讀器（Feedly 等）輸入網站網址即可找到 /rss.xml（server/routes/rss.xml.ts）
+        { rel: 'alternate', type: 'application/rss+xml', title: 'Jhih-Syun Hu｜Articles', href: '/rss.xml' }
       ]
     }
   },

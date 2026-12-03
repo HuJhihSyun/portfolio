@@ -21,6 +21,7 @@ The personal portfolio of **Jhih-Syun Hu (Syun)**, a front-end engineer and desi
   - **Content**: posts are written as Editor.js-style block data in TypeScript, with headers, code, tables, callouts, live demos and CodePen embeds.
   - **Article page**: a table of contents, series navigation and a difficulty level.
   - **Drafts**: draft posts stay hidden, including any links that point to them.
+  - **RSS**: an RSS 2.0 feed at `/rss.xml` (cover, excerpt and link per post) with `<head>` auto-discovery, so readers like Feedly find it from the site URL.
 - **Gallery**: Instagram posts come from the Instagram API with automatic token upkeep, and works come from Behance. Both are cached on the server, which falls back to the last good data and then to bundled JSON.
 - **Contact form**: a server route validates and rate-limits submissions, then sends them via Gmail SMTP with Nodemailer.
 - **SEO**: per-page meta and Open Graph cards, canonical URLs, JSON-LD, and generated `sitemap.xml` and `robots.txt`.
@@ -53,7 +54,7 @@ app/
 └── error.vue       # 404 / error page
 server/
 ├── api/            # /api/contact, /api/gallery/{posts,works}
-├── routes/         # sitemap.xml, robots.txt
+├── routes/         # sitemap.xml, robots.txt, rss.xml
 ├── utils/          # Instagram token upkeep, Behance fetch, cache with fallback
 ├── content/        # Manual extras for Behance works
 └── fallback/       # Bundled JSON used when external APIs are unavailable
@@ -167,6 +168,16 @@ assets/css/main.css 設定全域顏色 (對有暗色切換網站專案較適合)
 
 ### .env 環境變數
 nuxt.config.ts runtimeConfig => page: useRuntimeConfig()
+
+---
+
+# 發佈文章
+
+1. 在 `shared/posts/` 新增文章檔（格式見 `shared/posts/types.ts`），並加進 `shared/posts/index.ts` 的 `POSTS`
+2. 寫好前先設 `status: 'draft'`：列表、sitemap、RSS 都不會出現，其他文章連到它的連結也會暫時變成純文字
+3. 發佈時改成 `status: 'published'`，**並把 `publishedAt` 更新成實際發佈日**
+   （RSS 閱讀器依 `pubDate` 排序，沿用寫草稿時的舊日期，新文章會被排進舊文章之間，訂閱者容易漏看）
+4. 部署後 `/rss.xml`、`/sitemap.xml` 自動更新，不需另外維護
 
 ---
 

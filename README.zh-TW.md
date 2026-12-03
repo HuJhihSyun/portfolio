@@ -21,6 +21,7 @@
   - **內容**：以 TypeScript 撰寫 Editor.js 格式的區塊資料，支援標題、程式碼、表格、提示框、即時 Demo 與 CodePen 嵌入。
   - **文章內頁**：有目錄、系列導覽與難度標示。
   - **草稿**：未發佈的文章與指向它們的連結會自動隱藏。
+  - **RSS 訂閱**：`/rss.xml` 提供 RSS 2.0 訂閱（每篇含封面、摘要與連結），`<head>` 也有自動偵測連結，在 Feedly 等閱讀器輸入網站網址即可訂閱。
 - **Gallery**：
   - **資料來源**：Instagram 貼文透過 Instagram API 取得，存取權杖會自動維護；作品來自 Behance。
   - **快取與備援**：伺服器端會快取資料，取不到時改用最近一次成功的資料，再不行就用內建的備用 JSON。
@@ -55,7 +56,7 @@ app/
 └── error.vue       # 404／錯誤頁
 server/
 ├── api/            # /api/contact、/api/gallery/{posts,works}
-├── routes/         # sitemap.xml、robots.txt
+├── routes/         # sitemap.xml、robots.txt、rss.xml
 ├── utils/          # Instagram 權杖維護、Behance 抓取、快取與備援
 ├── content/        # Behance 作品的手動補充資料
 └── fallback/       # 外部 API 無法使用時的備用 JSON

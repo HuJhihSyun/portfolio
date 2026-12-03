@@ -206,6 +206,10 @@
                       </button>
                     </li>
                   </ol>
+                  <!-- RSS 訂閱（server/routes/rss.xml.ts）；行動版此欄隱藏，入口改在結尾 -->
+                  <a href="/rss.xml" target="_blank" rel="noopener" class="link-hover mt-4 inline-block"
+                    ><span>Subscribe · RSS ↗</span></a
+                  >
                 </div>
               </div>
               <p class="hero-hint dot-caption">Scroll to explore</p>
@@ -311,6 +315,7 @@
               </div>
               <div class="flex items-center justify-between gap-4">
                 <NuxtLink to="/gallery" class="link-hover"><span>Gallery →</span></NuxtLink>
+                <a href="/rss.xml" target="_blank" rel="noopener" class="link-hover"><span>RSS ↗</span></a>
                 <button type="button" class="link-hover" @click="goTo('intro')"><span>Back to top ↑</span></button>
               </div>
             </section>

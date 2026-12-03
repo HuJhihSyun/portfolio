@@ -77,5 +77,14 @@ export default defineNuxtConfig({
     storage: process.env.VERCEL ? { data: { driver: 'memory' } } : {}
   },
 
-  modules: ['nuxt-svgo-loader', '@nuxt/eslint']
+  // Google Analytics 4（nuxt-gtag）：用戶端載入 gtag.js。換頁與外連點擊由 GA4「加強型評估」自動追蹤；
+  // 自訂事件以 useGtag() 送出（聯絡表單 generate_lead、履歷 file_download，見 README）。
+  // 只在 Vercel 正式環境啟用（VERCEL_ENV 於建置時決定），本機開發與 Preview 部署不送資料，避免自己的瀏覽混進報表。
+  // 評估 ID 會出現在網頁原始碼，屬公開資訊；可由 NUXT_PUBLIC_GTAG_ID 覆寫
+  gtag: {
+    enabled: process.env.VERCEL_ENV === 'production',
+    id: 'G-ZS6E9HCJXL'
+  },
+
+  modules: ['nuxt-svgo-loader', '@nuxt/eslint', 'nuxt-gtag']
 })

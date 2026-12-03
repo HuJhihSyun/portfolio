@@ -37,6 +37,7 @@
   const form = reactive<ContactPayload>(emptyForm())
   const status = ref<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const errorMessage = ref('') // 伺服器回傳的錯誤說明（欄位驗證失敗、送出太頻繁等）
+  const { gtag } = useGtag() // GA4：在 setup 取得，送出成功後（await 之後已無 Nuxt context）才能呼叫
 
   const onSubmit = async () => {
     if (status.value === 'sending') return
@@ -45,6 +46,7 @@
     try {
       await $fetch('/api/contact', { method: 'POST', body: { ...form } })
       status.value = 'sent'
+      gtag('event', 'generate_lead', { form_topic: form.topic }) // GA4 建議事件，可在後台設為關鍵事件
       Object.assign(form, emptyForm())
     } catch (err) {
       errorMessage.value = (err as { data?: { message?: string } }).data?.message ?? ''

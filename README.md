@@ -24,6 +24,7 @@ The personal portfolio of **Jhih-Syun Hu (Syun)**, a front-end engineer and desi
 - **Gallery**: Instagram posts come from the Instagram API with automatic token upkeep, and works come from Behance. Both are cached on the server, which falls back to the last good data and then to bundled JSON.
 - **Contact form**: a server route validates and rate-limits submissions, then sends them via Gmail SMTP with Nodemailer.
 - **SEO**: per-page meta and Open Graph cards, canonical URLs, JSON-LD, and generated `sitemap.xml` and `robots.txt`.
+- **Analytics**: Google Analytics 4 via [nuxt-gtag](https://github.com/johannschopplich/nuxt-gtag), loaded only on the Vercel production deployment, with custom events for contact-form leads and resume downloads.
 - **Accessibility**: decorative motion respects `prefers-reduced-motion`, and animated text has screen-reader-friendly alternatives.
 
 ## Tech Stack
@@ -34,6 +35,7 @@ The personal portfolio of **Jhih-Syun Hu (Syun)**, a front-end engineer and desi
 | Animation | [GSAP](https://gsap.com/) (ScrollTrigger) |
 | Styling | [Tailwind CSS v4](https://tailwindcss.com/), SCSS |
 | Server | Nitro server routes, [Nodemailer](https://nodemailer.com/) |
+| Analytics | Google Analytics 4 ([nuxt-gtag](https://github.com/johannschopplich/nuxt-gtag)), Google Search Console |
 | Assets | [nuxt-svgo-loader](https://www.npmjs.com/package/nuxt-svgo-loader), [Lucide](https://lucide.dev/) icons |
 | Tooling | pnpm, ESLint ([@nuxt/eslint](https://eslint.nuxt.com/)), Prettier, vue-tsc |
 
@@ -81,6 +83,7 @@ All variables are optional for local development. Anything left empty falls back
 | `NUXT_INSTAGRAM_USER_ID` / `NUXT_INSTAGRAM_ACCESS_TOKEN` | Gallery posts from Instagram. Without them, the bundled fallback is used |
 | `NUXT_INSTAGRAM_APP_ID` / `NUXT_INSTAGRAM_APP_SECRET` | Optional: lets the server check the token's expiry and keep it valid automatically |
 | `NUXT_BEHANCE_USERNAME` | Optional: override the Behance account shown in Gallery › Works |
+| `NUXT_PUBLIC_GTAG_ID` | Optional: override the GA4 measurement ID set in `nuxt.config.ts` |
 
 > Never commit `.env`. It is already listed in `.gitignore`.
 
@@ -167,58 +170,62 @@ nuxt.config.ts runtimeConfig => page: useRuntimeConfig()
 
 ---
 
-# Google Search Console & Analytics 安裝與設定流程
+# Google Analytics 4 & Search Console 設定流程
 
 ### Google Analytics 4（GA4）
 
-**套件：** [`nuxt-gtag`](https://www.npmjs.com/package/nuxt-gtag)
+**套件：** [`nuxt-gtag`](https://github.com/johannschopplich/nuxt-gtag)（v5，透過 Google 官方的 gtag.js 載入）
 
-1. 安裝套件
+> 使用 GA4 的評估 ID（`G-` 開頭）直接載入 gtag.js，**不使用 GTM 容器**（`GTM-` 開頭）。
+> 若之後改用 GTM，要移除 nuxt-gtag，且不可兩邊都設定 GA4 代碼，否則每次瀏覽會被重複計算。
+
+1. GA4 後台：管理 → 建立資源（時區台灣、幣別新台幣）→ 資料串流選「網站」，網址填 `https://www.syunhu.dev`，取得評估 ID
+2. 資料串流 → 加強型評估 → 網頁瀏覽 → 進階設定，勾選**依瀏覽器記錄事件變更網頁**
+   （Nuxt 是單頁應用，站內換頁不會整頁重新載入，沒勾的話只會記到第一頁）
+3. 安裝套件：
    ```bash
    pnpm add nuxt-gtag
    ```
-
-2. 在 `nuxt.config.ts` 的 `modules` 加入設定
+4. `nuxt.config.ts`：
    ```ts
-   modules: [
-     ['nuxt-gtag', { id: 'G-XXXXXXXXXX' }]
-   ]
+   gtag: {
+     enabled: process.env.VERCEL_ENV === 'production', // 只在 Vercel 正式環境載入，本機與 Preview 部署不送資料
+     id: 'G-ZS6E9HCJXL' // 評估 ID 會出現在網頁原始碼，屬公開資訊；可由 NUXT_PUBLIC_GTAG_ID 覆寫
+   },
+   modules: [..., 'nuxt-gtag']
    ```
-   `G-XXXXXXXXXX` 替換為 GA4 資源的「評估 ID」（在 GA4 後台 → 管理 → 資料串流 → 串流詳情中取得）
+   `enabled` 在建置時決定，無法用環境變數於執行時覆寫
+5. 部署後到 GA4「報表 → 即時」確認有自己的造訪，或在瀏覽器 Network 面板看到 `collect?...` 請求
+6. 建議調整：
+   - 管理 → 資料收集和修改 → 資料保留：由預設 2 個月改為 **14 個月**
+   - 管理 → 資料串流 → 設定代碼設定 → 定義內部流量：加入自己的 IP，再到「資料篩選器」啟用，排除自己的瀏覽
 
-3. 套件會自動注入 gtag.js 並追蹤頁面瀏覽。自訂事件使用 `useGtag()` composable：
-   ```ts
-   const { gtag } = useGtag()
-   gtag('event', 'event_name', { param_key: 'value' })
-   ```
+**自訂事件：** 在元件 setup 中取得 `useGtag()`（非同步流程中 `await` 之後已沒有 Nuxt context，不能在那裡才呼叫）：
+```ts
+const { gtag } = useGtag()
+gtag('event', 'event_name', { param_key: 'value' })
+```
 
-**已實作的自訂事件：**
+| 事件名稱 | 觸發時機 | 參數 | 位置 |
+|---|---|---|---|
+| `generate_lead` | 聯絡表單送出成功 | `form_topic` | `app/components/ContactBoard.vue` |
+| `file_download` | 履歷頁按下 Download PDF | `file_name`、`file_extension` | `app/pages/resume.vue` |
 
-| 事件名稱 | 觸發時機 | 參數 |
-|---|---|---|
-| `comment_submit` | 留言送出成功 | `article_slug`, `article_title` |
-| `share` | 點擊社群分享或複製連結 | `method`（facebook / x / line / copy_link）、`content_type`、`item_id` |
+- 換頁（`page_view`）、外連點擊（`click`，如 Gallery 點到 Instagram / Behance）、捲動深度由加強型評估自動記錄，不需另外實作
+- `generate_lead` 可在 GA4 管理 → 事件 → 標示為**關鍵事件**
+- 自訂參數（如 `form_topic`）要到 管理 → 自訂定義 建立「事件範圍」的自訂維度，報表中才看得到
 
 ---
 
 ### Google Search Console
 
-1. 前往 [Google Search Console](https://search.google.com/search-console) 新增資源
-2. 選擇「網址前置字元」，輸入網站完整 URL
-3. 驗證方式選擇「HTML 標記」，取得 `<meta>` 驗證碼
-4. 在 `nuxt.config.ts` 的 `app.head` 加入：
-   ```ts
-   app: {
-     head: {
-       meta: [
-         { name: 'google-site-verification', content: 'XXXXXXXXXXXXXXX' }
-       ]
-     }
-   }
-   ```
-5. 部署後回到 Search Console 點擊「驗證」
+1. 前往 [Google Search Console](https://search.google.com/search-console) 新增資源，選**網域**，輸入 `syunhu.dev`（不加 www、https）
+   （網域資源一次涵蓋 www / 非 www、http / https，且不需改程式碼；若只能用「網址前置字元」，再改用 HTML meta 標記驗證）
+2. 將 Google 提供的 TXT 記錄加到網域的 DNS 設定（網域註冊商或 Vercel → Domains）
+3. 回 Search Console 點擊「驗證」（DNS 生效約數分鐘到一天）
+4. Sitemap → 提交 `https://www.syunhu.dev/sitemap.xml`（由 `server/routes/sitemap.xml.ts` 產生，`robots.txt` 也已指向它）
 
 **GA4 與 Search Console 連結：**
-Search Console → 設定 → 關聯 → Google Analytics，選擇對應的 GA4 資源即可在 Search Console 中看到搜尋成效資料。
+GA4 管理 → 產品連結 → Search Console 連結，選擇上述資源與網站資料串流；之後在 GA4 報表可看到搜尋查詢與點閱率。
 
 </details>

@@ -26,6 +26,7 @@
   - **快取與備援**：伺服器端會快取資料，取不到時改用最近一次成功的資料，再不行就用內建的備用 JSON。
 - **聯絡表單**：伺服器端驗證欄位並限制送出頻率，再透過 Nodemailer 以 Gmail SMTP 寄出。
 - **SEO**：各頁有獨立的 meta 與 Open Graph 分享卡片，也有 canonical 網址與 JSON-LD 結構化資料，並自動產生 `sitemap.xml`、`robots.txt`。
+- **流量分析**：以 [nuxt-gtag](https://github.com/johannschopplich/nuxt-gtag) 串接 Google Analytics 4，只在 Vercel 正式環境載入；另以自訂事件記錄聯絡表單送出與履歷下載。
 - **無障礙**：裝飾性動畫會配合 `prefers-reduced-motion` 停用，動態文字另有提供給螢幕閱讀器的版本。
 
 ## 技術棧
@@ -36,6 +37,7 @@
 | 動畫 | [GSAP](https://gsap.com/)（ScrollTrigger） |
 | 樣式 | [Tailwind CSS v4](https://tailwindcss.com/)、SCSS |
 | 伺服器 | Nitro server routes、[Nodemailer](https://nodemailer.com/) |
+| 流量分析 | Google Analytics 4（[nuxt-gtag](https://github.com/johannschopplich/nuxt-gtag)）、Google Search Console |
 | 素材 | [nuxt-svgo-loader](https://www.npmjs.com/package/nuxt-svgo-loader)、[Lucide](https://lucide.dev/) 圖示 |
 | 開發工具 | pnpm、ESLint（[@nuxt/eslint](https://eslint.nuxt.com/)）、Prettier、vue-tsc |
 
@@ -83,6 +85,7 @@ pnpm dev               # http://localhost:3000
 | `NUXT_INSTAGRAM_USER_ID` / `NUXT_INSTAGRAM_ACCESS_TOKEN` | Gallery 的 Instagram 貼文；未設定時使用內建的備用內容 |
 | `NUXT_INSTAGRAM_APP_ID` / `NUXT_INSTAGRAM_APP_SECRET` | 選填：讓伺服器自動檢查權杖效期並維持有效 |
 | `NUXT_BEHANCE_USERNAME` | 選填：更換 Gallery › Works 顯示的 Behance 帳號 |
+| `NUXT_PUBLIC_GTAG_ID` | 選填：覆寫 `nuxt.config.ts` 裡的 GA4 評估 ID |
 
 > `.env` 含有機密資料，請勿 commit（已列在 `.gitignore`）。
 

@@ -72,7 +72,12 @@
 
   const goTo = (key: SectionKey) => scroller.scrollToOffset(sectionTop(key) - 24)
   const backToTop = () => scroller.scrollToOffset(0)
-  const printResume = () => window.print()
+  // 下載 PDF：開啟瀏覽器列印（另存 PDF），並記錄 GA4 file_download 事件
+  const { gtag } = useGtag()
+  const printResume = () => {
+    gtag('event', 'file_download', { file_name: 'resume.pdf', file_extension: 'pdf' })
+    window.print()
+  }
 
   // 開場 loading 結束（直接開啟約 3 秒；站內換頁時等轉場退去）後：姓名解碼、建立捲動
   const { onLoaded } = useGlobalLoading()

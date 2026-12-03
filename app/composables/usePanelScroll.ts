@@ -16,6 +16,11 @@ interface PanelScrollOptions {
  * Panel 內的內容捲動：PanelShell 是固定定位的外框，內容放在其中的可視區裡，
  * 頁面捲動時以 ScrollTrigger（scrub 平滑）把內容往上移；頁面的捲動距離與內容可捲動的高度 1:1。
  * 內容高度改變時（圖片載入、展開等）自動重新量測。
+ *
+ * 行動版注意：Panel 高度用 100dvh，往下滑時瀏覽器網址列收合，可視區會跟著變高。
+ * ScrollTrigger.refresh() 量測時會先把頁面捲到頂端再捲回原位，在手機慣性捲動中執行會被打斷、停在頂端（「滑一段後自己跳回最上面」），
+ * 因此：觸控裝置上「只有可視區高度改變」時不重新量測（同 ScrollTrigger 內建的 ignoreMobileResize）；
+ * 內容高度或寬度改變而需要重新量測時，也等捲動停止後才執行。
  */
 export const usePanelScroll = (options: PanelScrollOptions) => {
   let scrollLen = 0
@@ -23,21 +28,48 @@ export const usePanelScroll = (options: PanelScrollOptions) => {
   let trigger: ScrollTrigger | null = null
   let ro: ResizeObserver | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
+  let waitScrollEnd: (() => void) | null = null
+  let lastWidth = 0 // 上次量測時可視區的寬度
+  let lastFlowHeight = 0 // 上次量測時內容的高度
 
   const measure = () => {
     const viewport = options.viewport.value
     const flow = options.flow.value
     if (!viewport || !flow) return
     scrollLen = Math.max(0, flow.scrollHeight - viewport.clientHeight)
+    lastWidth = viewport.clientWidth
+    lastFlowHeight = flow.scrollHeight
     if (options.spacer.value) options.spacer.value.style.height = `${scrollLen + window.innerHeight}px`
   }
 
+  const refresh = () => {
+    measure()
+    ScrollTrigger.refresh()
+  }
+
+  // 重新量測（防抖 120ms）；捲動中（含手機放開手指後的慣性捲動）先不執行，等 scrollEnd 再量
   const remeasure = () => {
     clearTimeout(timer)
     timer = setTimeout(() => {
-      measure()
-      ScrollTrigger.refresh()
+      if (!ScrollTrigger.isScrolling()) return refresh()
+      if (waitScrollEnd) return
+      waitScrollEnd = () => {
+        ScrollTrigger.removeEventListener('scrollEnd', waitScrollEnd!)
+        waitScrollEnd = null
+        refresh()
+      }
+      ScrollTrigger.addEventListener('scrollEnd', waitScrollEnd)
     }, 120)
+  }
+
+  // 尺寸改變時：觸控裝置上只有可視區高度變了（網址列收合 / 展開）就略過，避免捲動中被拉回頂端
+  const onResize = () => {
+    const viewport = options.viewport.value
+    const flow = options.flow.value
+    if (!viewport || !flow) return
+    const heightOnly = viewport.clientWidth === lastWidth && flow.scrollHeight === lastFlowHeight
+    if (heightOnly && ScrollTrigger.isTouch === 1) return
+    remeasure()
   }
 
   /** 建立捲動（在開場 loading / 換頁轉場結束後呼叫） */
@@ -54,7 +86,7 @@ export const usePanelScroll = (options: PanelScrollOptions) => {
       scrub: 0.5,
       invalidateOnRefresh: true
     })
-    ro = new ResizeObserver(remeasure)
+    ro = new ResizeObserver(onResize)
     if (options.flow.value) ro.observe(options.flow.value)
     if (options.viewport.value) ro.observe(options.viewport.value)
   }
@@ -73,6 +105,8 @@ export const usePanelScroll = (options: PanelScrollOptions) => {
 
   const destroy = () => {
     clearTimeout(timer)
+    if (waitScrollEnd) ScrollTrigger.removeEventListener('scrollEnd', waitScrollEnd)
+    waitScrollEnd = null
     ro?.disconnect()
     trigger?.kill()
     tl?.kill()

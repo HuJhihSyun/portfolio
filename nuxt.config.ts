@@ -88,5 +88,5 @@ export default defineNuxtConfig({
     id: 'G-ZS6E9HCJXL'
   },
 
-  modules: ['nuxt-svgo-loader', '@nuxt/eslint', 'nuxt-gtag', '@vercel/analytics']
+  modules: ['nuxt-svgo-loader', '@nuxt/eslint', 'nuxt-gtag', '@vercel/analytics', '@vercel/speed-insights']
 })

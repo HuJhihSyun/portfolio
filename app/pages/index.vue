@@ -536,17 +536,23 @@
             <!-- 前後景分層：原圖 → WELCOME 實心字 → 主角去背圖 → WELCOME 外框字。
                  滑鼠 3D 傾斜套在共同外層，四層一起傾斜、彼此對齊 -->
             <div class="relative w-full h-full will-change-transform" :style="{ transform: tiltStyle }">
-              <!-- 行動版（< md，對應 Tailwind 768px 斷點）載入直式圖，其餘載入橫式圖；瀏覽器只會下載符合的那一張 -->
+              <!-- 行動版（< md，對應 Tailwind 768px 斷點）載入直式圖，其餘載入橫式圖；瀏覽器只會下載符合的那一張。
+                   第一幕主視覺為首屏畫面：fetchpriority="high" 讓它優先於後面幾幕的圖片下載 -->
               <picture class="block w-full h-full">
                 <source media="(max-width: 767px)" :srcset="bannerM" />
-                <img :src="bannerPc" alt="main" class="w-full h-full object-cover" />
+                <img :src="bannerPc" alt="main" class="w-full h-full object-cover" fetchpriority="high" />
               </picture>
               <div ref="welcomeBack" class="absolute inset-0">
                 <HeroWelcome layer="back" :on="welcomeOn" />
               </div>
               <picture class="absolute inset-0">
                 <source media="(max-width: 767px)" :srcset="bannerMSubject" />
-                <img :src="bannerPcSubject" alt="" class="hero-subject w-full h-full object-cover" />
+                <img
+                  :src="bannerPcSubject"
+                  alt=""
+                  class="hero-subject w-full h-full object-cover"
+                  fetchpriority="high"
+                />
               </picture>
               <div ref="welcomeFront" class="absolute inset-0">
                 <HeroWelcome layer="front" :on="welcomeOn" />
@@ -568,15 +574,28 @@
                  三層圖片疊在同一個場景框內，彼此才會精準對齊 -->
             <div class="absolute inset-0 overflow-hidden [container-type:size]">
               <div ref="bgParallax" class="stage-scene will-change-transform">
-                <!-- 滑鼠 3D 傾斜套在三層的共同外層（與 gsap 的位移分開，避免 transform 互相覆蓋） -->
+                <!-- 滑鼠 3D 傾斜套在三層的共同外層（與 gsap 的位移分開，避免 transform 互相覆蓋）。
+                     第三幕要捲動一段才出現：fetchpriority="low" 讓頻寬先留給第一幕主視覺 -->
                 <div class="absolute inset-0" :style="{ transform: tiltStyle }">
-                  <img ref="stageBgEl" :src="stageBg" alt="" class="stage-bg will-change-transform" />
-                  <img :src="stageSubject" alt="skills background" class="absolute inset-0 w-full h-full" />
+                  <img
+                    ref="stageBgEl"
+                    :src="stageBg"
+                    alt=""
+                    class="stage-bg will-change-transform"
+                    fetchpriority="low"
+                  />
+                  <img
+                    :src="stageSubject"
+                    alt="skills background"
+                    class="absolute inset-0 w-full h-full"
+                    fetchpriority="low"
+                  />
                   <img
                     ref="stageFgEl"
                     :src="stageFg"
                     alt=""
                     class="absolute inset-0 w-full h-full origin-bottom will-change-transform"
+                    fetchpriority="low"
                   />
                   <!-- 第四層 HUD：與主體同速，疊在最上方（仍在壓暗遮罩之下） -->
                   <StageHud ref="stageHud" />

@@ -88,5 +88,18 @@ export default defineNuxtConfig({
     id: 'G-ZS6E9HCJXL'
   },
 
+  hooks: {
+    // 不預先下載圖片與影片：Nuxt 預設會把頁面引用到的所有圖片 / 影片加上 <link rel="prefetch">，
+    // 首頁因此一進來就下載手機與桌機兩套主視覺、作品區全部縮圖（約 12 MB），Gallery 則是兩支影片（約 6 MB），
+    // 在手機網路上與首屏需要的資源搶頻寬（拖慢 Speed Insights 的 LCP）。
+    // 這裡只移除預先下載的提示，圖片與影片照常在 <img> / <video> 用到時載入；字型、CSS、JS 不受影響
+    'build:manifest': (manifest) => {
+      const media = /\.(png|jpe?g|webp|avif|gif|svg|webm|mp4)$/i
+      for (const chunk of Object.values(manifest)) {
+        if (chunk.assets) chunk.assets = chunk.assets.filter((asset) => !media.test(asset))
+      }
+    }
+  },
+
   modules: ['nuxt-svgo-loader', '@nuxt/eslint', 'nuxt-gtag', '@vercel/analytics', '@vercel/speed-insights']
 })

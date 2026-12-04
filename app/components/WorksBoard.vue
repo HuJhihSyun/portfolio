@@ -294,6 +294,7 @@
                     :alt="work.title"
                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
+                    fetchpriority="low"
                   />
                   <!-- 桌機版：hover 時由下滑入的作品資訊 -->
                   <div

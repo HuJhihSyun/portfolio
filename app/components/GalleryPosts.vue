@@ -5,6 +5,9 @@
   import { SOCIAL_LINKS } from '#shared/profile'
   import sceneVideo1 from '~/assets/videos/gallery-video-1.webm'
   import sceneVideo2 from '~/assets/videos/gallery-video-2.webm'
+  // 影片封面：各取影片的第一格（ffmpeg 擷取，寬 1280），影片還沒緩衝好時先顯示，接著播放時畫面無縫銜接
+  import scenePoster1 from '~/assets/images/gallery-video-1-poster.jpg'
+  import scenePoster2 from '~/assets/images/gallery-video-2-poster.jpg'
 
   /**
    * GalleryPosts：Gallery 頁的 Instagram 貼文區，整段由頁面捲動驅動（同首頁，捲動補間由 gallery.vue 的主 timeline 透過 addTo() 接入）。
@@ -41,17 +44,20 @@
   }
 
   // 展開後的滿版大圖與說明：第一張由翻牌的主圖展開；之後每張依序傾斜滑入、取代前一張。
-  // 每張放 video（靜音、循環播放，出現在畫面上才播）或 image（建議 16:9、至少 1920×1080）；兩者都有時 image 當影片封面
+  // 每張放 video（靜音、循環播放，出現在畫面上才播）或 image（建議 16:9、至少 1920×1080）；兩者都有時 image 當影片封面。
+  // 影片不在進頁面時下載，快捲到該張時才開始（見 onScroll 的 sceneLoad）
   type Scene = { image?: string; video?: string; index: string; label: string; text: string }
   const SCENES: Scene[] = [
     {
       video: sceneVideo1,
+      image: scenePoster1,
       index: '002',
       label: 'Behind the lens',
       text: 'Every frame starts as a feeling — a move, a street corner, a line of code worth keeping. This is where the stories behind the posts live.'
     },
     {
       video: sceneVideo2,
+      image: scenePoster2,
       index: '003',
       label: 'On the floor',
       text: 'Breaking taught me rhythm long before code did — every freeze, every drop, a moment worth holding onto.'
@@ -334,6 +340,10 @@
   let sceneTimes: SceneTime[] = []
   let tilesAt = Infinity // 第一張大圖的三個圖框翻出的時間點（build 時設定）
   let collapseStart = Infinity // 卡片開始收合的時間點：之後停止播放影片
+  let firstVideoLoadAt = Infinity // 第一張大圖的影片開始下載的時間點：瀏覽輪盤過半（build 時設定）
+  // 各張大圖的影片 / 封面是否開始下載。影片合計約 6 MB，進頁面就下載會在手機網路上與首屏搶頻寬，
+  // 因此預設 preload="none"、不給封面，快捲到時才改為 true（之後維持，不重複下載）
+  const sceneLoad = ref<boolean[]>(SCENES.map(() => false))
 
   const posAt = (time: number) => gsap.utils.clamp(0, Math.max(0, total.value - 1), (time - browseAt) / CARD)
   const timeOfCard = (index: number) => browseAt + gsap.utils.clamp(0, total.value - 1, index) * CARD
@@ -355,6 +365,7 @@
     const firstCaptionAt = expandAt + EXPAND
     const tiles = tileEls.value
     tilesAt = flipInAt
+    firstVideoLoadAt = browseAt + (browseEnd - browseAt) / 2
 
     // 三張圖的起始狀態先套好（聚在中央、轉成側面），翻牌那一刻才顯示，避免顯示的瞬間還沒套上位置 / 角度。
     // 寫在主 timeline 的起點（而非 gsap.set）：ScrollTrigger 重新量測時會還原 / 重播 timeline，狀態才不會被清掉
@@ -646,9 +657,14 @@
     // 影片大圖：在畫面上時才播放（第一張從翻牌出現起、之後每張從滑入起，直到滑走結束）；
     // 換圖的過程前後兩張都在畫面上，會同時播放
     const playing: number[] = []
+    const shownFrom = (i: number) => (i === 0 ? tilesAt : sceneTimes[i]!.enterAt)
     sceneTimes.forEach((st, i) => {
-      const shownFrom = i === 0 ? tilesAt : st.enterAt
-      if (time >= shownFrom && time < st.leaveAt + FRAME + LEAVE) playing.push(i)
+      const end = st.leaveAt + FRAME + LEAVE
+      if (time >= shownFrom(i) && time < end) playing.push(i)
+      // 提前開始下載：第一張在瀏覽輪盤過半時、之後每張在前一張出現時。
+      // 只在「快到了 ~ 滑走前」這段觸發，直接跳到後面（例如網址帶 #works）時不會把經過的影片都下載
+      const loadFrom = i === 0 ? firstVideoLoadAt : shownFrom(i - 1)
+      if (!sceneLoad.value[i] && time >= loadFrom && time < end) sceneLoad.value[i] = true
     })
     syncSceneVideo(playing)
   }
@@ -694,18 +710,20 @@
     <header ref="band" class="band p-line relative z-10 grid shrink-0 border-b-[0.5px] md:grid-cols-2">
       <div class="band-cell relative">
         <p class="dot-caption band-index"><i></i>001</p>
-        <!-- 完整原文（視覺隱藏）供搜尋引擎讀取，亂碼動畫標為 aria-hidden（同首頁 Panel） -->
-        <h1 class="head-title">
+        <!-- 完整原文（視覺隱藏）供搜尋引擎讀取，亂碼動畫標為 aria-hidden（同首頁 Panel）。
+             scramble-stack：以隱形的 ::before（data-text）預先撐出原文的最終高度，亂碼絕對定位疊在上面、不參與高度；
+             否則亂碼從空字串解碼時文字逐行長高，把下方輪盤往下推（行動版 CLS 約 0.16） -->
+        <h1 class="head-title scramble-stack" :data-text="META.title">
           <span class="sr-only">{{ META.title }}</span>
-          <span aria-hidden="true" v-html="titleOut"></span>
+          <span class="scramble-out" aria-hidden="true" v-html="titleOut"></span>
         </h1>
       </div>
       <div class="band-cell band-side p-line md:border-l-[0.5px]">
         <p class="dot-caption band-label"><i></i>Instagram</p>
         <div class="min-w-0">
-          <p class="head-desc">
+          <p class="head-desc scramble-stack" :data-text="META.desc">
             <span class="sr-only">{{ META.desc }}</span>
-            <span aria-hidden="true" v-html="descOut"></span>
+            <span class="scramble-out" aria-hidden="true" v-html="descOut"></span>
           </p>
           <dl class="facts">
             <div>
@@ -733,7 +751,7 @@
     <div ref="stage" class="stage relative min-h-0 flex-1">
       <!-- 背景大字：重複排列，隨輪盤轉動往反方向平移 -->
       <div ref="bgWrap" class="bg-wrap pointer-events-none absolute inset-x-0" aria-hidden="true">
-        <div ref="bgWord" class="bg-word invisible">{{ `${META.word} — `.repeat(8) }}</div>
+        <div ref="bgWord" class="bg-word">{{ `${META.word} — `.repeat(8) }}</div>
       </div>
       <!-- 中線＋上下三角標記：延續上方兩格的分隔線，標示輪盤的中心位置 -->
       <div ref="guides" class="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -835,12 +853,12 @@
                 }
               "
               :src="SCENES[0]!.video"
-              :poster="SCENES[0]!.image"
+              :poster="sceneLoad[0] ? SCENES[0]!.image : undefined"
               class="tile-img"
               muted
               loop
               playsinline
-              :preload="i === tileCorners.length - 1 ? 'auto' : 'metadata'"
+              :preload="!sceneLoad[0] || reduceMotion ? 'none' : i === tileCorners.length - 1 ? 'auto' : 'metadata'"
               @timeupdate="i === tileCorners.length - 1 && onSceneTime(0, $event)"
             ></video>
             <img
@@ -870,12 +888,12 @@
               v-if="slide.video"
               :ref="(el) => (slideMedia[i] = el as HTMLElement)"
               :src="slide.video"
-              :poster="slide.image"
+              :poster="sceneLoad[i + 1] ? slide.image : undefined"
               class="slide-media"
               muted
               loop
               playsinline
-              :preload="slide.image ? 'none' : 'auto'"
+              :preload="sceneLoad[i + 1] && !reduceMotion ? 'auto' : 'none'"
               @timeupdate="onSceneTime(i + 1, $event)"
             ></video>
             <img
@@ -963,6 +981,10 @@
     line-height: 1;
     white-space: nowrap;
     color: rgb(255 255 255 / 0.045);
+    /* 進場前的起始透明度用 0.01（肉眼看不見），不用 0 或 visibility: hidden：
+       它是本頁最大的文字，Chrome 會把「透明度 0 → 可見」的時間點記為 LCP（最大內容繪製），
+       開場 loading 結束才淡入會讓 LCP 落在約 6 秒。保持極低透明度，載入當下就算已繪製；淡入動畫照舊（intro 補間到 1） */
+    opacity: 0.01;
   }
 
   /* ── 上半部兩格 ── */
@@ -998,6 +1020,22 @@
     @media (min-width: 768px) {
       top: calc(28px + 0.9em);
     }
+  }
+
+  /* 亂碼文字的版面預留：::before 放隱形的原文（CSS 產生的內容不算頁面文字，不會讓標題在 HTML 裡重複），
+     撐出解碼完成後的高度；亂碼絕對定位疊在同一位置，解碼途中換行數不同也不會推動下方版面 */
+  .scramble-stack {
+    position: relative;
+
+    &::before {
+      content: attr(data-text);
+      visibility: hidden;
+    }
+  }
+
+  .scramble-out {
+    position: absolute;
+    inset: 0;
   }
 
   .head-title {

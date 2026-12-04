@@ -131,8 +131,10 @@
 <template>
   <!-- 外框（頂列 / 右側直欄 / 側選單）由 PanelShell 共用；這裡只放首頁五幕的內容 -->
   <PanelShell ref="shell" :items="menuList" @navigate="(key) => emit('navigate', key)">
-    <!-- overflow-clip（而非 hidden）：第五幕表單欄位取得焦點時，瀏覽器不會自行捲動 main 而打亂 timeline 控制的版面 -->
-    <main ref="mainEl" class="relative w-full h-full overflow-clip">
+    <!-- overflow-clip（而非 hidden）：第五幕表單欄位取得焦點時，瀏覽器不會自行捲動 main 而打亂 timeline 控制的版面。
+         min-w-0：左上英文亂碼解碼時會出現很長的不斷行字串，flex 項目預設會被撐寬、擠壓右側直欄（行動版寬度來回跳動，
+         造成 CLS 約 0.17）；鎖定寬度後只在 main 內換行 / 裁切，畫面與解碼完成後相同 -->
+    <main ref="mainEl" class="relative w-full h-full min-w-0 overflow-clip">
       <!-- 頁面主標題（SEO / 螢幕閱讀器用，視覺上隱藏）：首頁的視覺標題為「Code. Design. Interact.」動畫字 -->
       <h1 class="sr-only">{{ SITE.name }}（{{ SITE.nickname }}）｜{{ SITE.jobTitle }}・{{ SITE.jobTitleZh }}</h1>
       <!-- 第一幕：行動版文字與標題改為滿寬，上下分置避免重疊。
@@ -190,7 +192,14 @@
               :bottom-left="{ type: 'notch', size: '50%', depth: '24px', radius: '12px', orientation: 'vertical' }"
               class="w-full h-full"
             >
-              <img :src="aboutPic" alt="about" class="will-change-transform" :style="{ transform: characterTilt }" />
+              <!-- 第二幕才出現：fetchpriority="low" 讓頻寬先留給第一幕主視覺 -->
+              <img
+                :src="aboutPic"
+                alt="about"
+                class="will-change-transform"
+                :style="{ transform: characterTilt }"
+                fetchpriority="low"
+              />
             </TechFrame>
           </div>
         </div>
@@ -245,9 +254,11 @@
     border-color: var(--panel-line, rgb(255 255 255 / 0.5));
   }
 
-  /* 捲動提示徽章進場：loading 結束後（entered）與左上文字解碼同時淡入、由小放大 */
+  /* 捲動提示徽章進場：loading 結束後（entered）與左上文字解碼同時淡入、由小放大。
+     起始透明度用 0.01（肉眼看不見，且被開場 loading 遮住），不用 0：徽章的環狀文字是首屏最大的文字，
+     Chrome 會把「透明度 0 → 可見」的時間點記為 LCP（最大內容繪製），淡入發生在開場 loading 結束後，會讓 LCP 落在約 4 秒 */
   .badge-in {
-    opacity: 0;
+    opacity: 0.01;
     scale: 0.85;
     transition:
       opacity 0.8s ease 0.6s,

@@ -10,6 +10,16 @@ import { cssFilterBasicPost } from './css-filter-basic'
 import { cssFilterShadowBlurPost } from './css-filter-shadow-blur'
 import { cssFilterCreativePost } from './css-filter-creative'
 import { bulletJournalPreparationPost } from './bullet-journal-preparation'
+import { seoBasicsPost } from './seo-basics'
+import { seoOpenGraphPost } from './seo-open-graph'
+import { seoCanonicalPost } from './seo-canonical'
+import { seoRobotsSitemapPost } from './seo-robots-sitemap'
+import { seoJsonLdPost } from './seo-json-ld'
+import { seoSemanticHtmlPost } from './seo-semantic-html'
+import { seoRenderingPost } from './seo-rendering'
+import { seoCoreWebVitalsPost } from './seo-core-web-vitals'
+import { seoLcpFcpPost } from './seo-lcp-fcp'
+import { seoClsInpPost } from './seo-cls-inp'
 
 export type * from './types'
 
@@ -28,7 +38,17 @@ export const POSTS: Post[] = [
   cssFilterBasicPost,
   cssFilterShadowBlurPost,
   cssFilterCreativePost,
-  bulletJournalPreparationPost
+  bulletJournalPreparationPost,
+  seoBasicsPost,
+  seoOpenGraphPost,
+  seoCanonicalPost,
+  seoRobotsSitemapPost,
+  seoJsonLdPost,
+  seoSemanticHtmlPost,
+  seoRenderingPost,
+  seoCoreWebVitalsPost,
+  seoLcpFcpPost,
+  seoClsInpPost
 ]
 
 const published = () => POSTS.filter((post) => post.status === 'published')

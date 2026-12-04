@@ -620,10 +620,12 @@
   }
 
   /* 行動版直式畫框只看得到場景中段，而主角位於場景偏左（臉部中心約在 35% 寬處）：
-     場景往右移，讓主角置中；位移量上限為場景超出畫框的一半，確保左緣不會露出空白 */
+     場景往右移，讓主角置中；位移量上限為場景超出畫框的一半，確保左緣不會露出空白。
+     原式為 (100cqw - W) / 2 + min(W * 0.15, (W - 100cqw) / 2)，化簡成 min(50cqw - W * 0.35, 0px)：
+     結果相同，但避免 calc() 內再巢狀 min()，建置時的 CSS 壓縮（postcss-calc）才解析得了 */
   @media (max-width: 767px) {
     .stage-scene {
-      left: calc((100cqw - var(--scene-w)) / 2 + min(var(--scene-w) * 0.15, (var(--scene-w) - 100cqw) / 2));
+      left: min(50cqw - var(--scene-w) * 0.35, 0px);
     }
   }
 

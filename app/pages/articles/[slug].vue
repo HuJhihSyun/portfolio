@@ -14,16 +14,18 @@
 
   // 找不到文章（或尚未發佈）時，在進入頁面前就導向 404 錯誤頁（app/error.vue）。
   // 不能只在 setup 裡 throw：站內換頁時元件仍會嘗試渲染，post 為 undefined 會讓整個頁面壞掉
-  definePageMeta({
-    validate: (route) =>
-      getPost(String(route.params.slug))
-        ? true
-        : createError({ statusCode: 404, statusMessage: 'Article not found', data: { path: route.fullPath } })
-  })
-
+  // 找不到文章（網址錯誤或尚未發佈）→ 404。
+  // 不用 definePageMeta 的 validate：它會被抽到全站共用的路由表，連帶把 shared/posts 的全部文章內文打包進每一頁的主程式
   const route = useRoute()
   const post = getPost(String(route.params.slug))
-  if (!post) throw createError({ statusCode: 404, statusMessage: 'Article not found', fatal: true }) // 保險（validate 已先擋下）
+  if (!post) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Article not found',
+      data: { path: route.fullPath },
+      fatal: true
+    })
+  }
 
   const outline = postOutline(post)
   const series = postSeries(post) // 系列文章：右欄（或文末）的系列導覽、文末的上一篇 / 下一篇

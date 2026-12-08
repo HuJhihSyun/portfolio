@@ -609,7 +609,7 @@ export const seoOpenGraphPost: Post = {
         id: 'next',
         type: 'paragraph',
         data: {
-          text: '分享處理好，網站被分享時終於有像樣的門面。下一篇<a href="/articles/seo-canonical">網址與索引控制</a>預計會從重複內容談起，整理 canonical、轉址、404 與 noindex 的正確用法。'
+          text: '分享處理好，網站被分享時終於有像樣的門面。下一篇<a href="/articles/seo-canonical">網址與索引控制</a>預計會從重複內容談起，整理 canonical、轉址與 noindex 的正確用法。'
         }
       }
     ]

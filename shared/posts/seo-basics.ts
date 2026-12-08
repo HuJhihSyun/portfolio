@@ -148,7 +148,7 @@ export const seoBasicsPost: Post = {
             ['篇章', '主題'],
             ['1. 基礎：基本標籤', '搜尋引擎運作、title、meta description、robots、viewport、lang'],
             ['2. <a href="/articles/seo-open-graph">社群分享卡片</a>', 'Open Graph、X Card、分享預覽圖'],
-            ['3. <a href="/articles/seo-canonical">網址與索引控制</a>', 'canonical、轉址、404、noindex、hreflang'],
+            ['3. <a href="/articles/seo-canonical">網址與索引控制</a>', 'canonical、轉址、noindex、hreflang'],
             [
               '4. <a href="/articles/seo-robots-sitemap">讓搜尋引擎找到每一頁</a>',
               'robots.txt、sitemap、Search Console'

@@ -377,6 +377,12 @@
     }
   }
 
+  /* 表頭裡的程式碼維持原本大小寫（e.target 不該顯示成 E.TARGET）；
+     :deep() 寫在巢狀內會編譯到錯誤的位置，所以獨立成一條規則 */
+  .b-table th :deep(code) {
+    text-transform: none;
+  }
+
   .b-figure {
     margin: 32px 0;
 

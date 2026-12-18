@@ -163,7 +163,10 @@ export const postSummaries = () =>
     category: post.category,
     publishedAt: post.publishedAt,
     readTime: `${readingMinutes(post)} min read`,
-    link: `/articles/${post.slug}`
+    link: `/articles/${post.slug}`,
+    tags: post.tags,
+    level: post.level,
+    series: post.series
   }))
 
 /** 日期格式：2026.11.27 */

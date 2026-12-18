@@ -2,7 +2,7 @@
   import { ref, onMounted, onBeforeUnmount } from 'vue'
   import gsap from 'gsap'
   import { ScrollTrigger } from 'gsap/ScrollTrigger'
-  import { ARTICLE_CHAPTERS, STATUS_LABEL } from '#shared/articles'
+  import { ARTICLE_CHAPTERS, CHAPTER_PREVIEW, STATUS_LABEL } from '#shared/articles'
 
   gsap.registerPlugin(ScrollTrigger)
 
@@ -11,9 +11,9 @@
    *   開頭：巨型標題 ARTICLES、兩側小標、簡介
    *   每個分類（章節）：
    *     - 標題列：左格為「■ CHAPTER 01」＋大標＋簡介，右格（26%）為線條圖示與文章數
-   *     - 文章列表：只佔右半部（左側留白露出背景照片），每篇以細線分隔
+   *     - 文章列表：只佔右半部（左側留白露出背景照片），每篇以細線分隔；只列最新 CHAPTER_PREVIEW 篇，其餘到 Archive
    *     - 底列：三格不等寬（斜線格 / 標籤 / 補充說明）
-   *   結尾：一句話＋回到頂端
+   *   結尾：Archive 文章總覽（ArticlesArchive：搜尋＋分類 / 系列篩選，版面參考 Gallery 的 Works 區）
    * 內容在 Panel 內隨頁面捲動（ScrollTrigger 平滑跟隨），背景 ArticlesScene 依捲動進度由上往下移動。
    * 分類與文章為假內容（shared/articles.ts），之後換成真正的文章。
    */
@@ -27,16 +27,13 @@
     intro:
       'Writing about the craft behind the screen — front-end architecture, motion that serves a purpose, the design decisions in between, and the life that happens away from the keyboard.'
   }
-  const OUTRO = {
-    title: 'More soon.',
-    text: 'The first articles are being written. Until then, the work lives in the Gallery and on GitHub.'
-  }
 
   const chapters = ARTICLE_CHAPTERS
-  type SectionKey = 'intro' | (typeof chapters)[number]['key']
+  type SectionKey = 'intro' | 'archive' | (typeof chapters)[number]['key']
   const TABS: { label: string; key: SectionKey }[] = [
     { label: 'Intro', key: 'intro' },
-    ...chapters.map((chapter) => ({ label: chapter.label, key: chapter.key }))
+    ...chapters.map((chapter) => ({ label: chapter.label, key: chapter.key })),
+    { label: 'Archive', key: 'archive' }
   ]
   const section = ref<SectionKey>('intro')
 
@@ -60,6 +57,10 @@
   const titleEls = ref<HTMLElement[]>([])
   const shell = ref<{ setProgress: (progress: number) => void } | null>(null)
   const sceneRef = ref<{ setProgress: (progress: number) => void } | null>(null)
+  const archive = ref<{ select: (key: `c:${string}`) => void; root: HTMLElement | null } | null>(null)
+
+  // 頁面捲到底、Archive 整個停在畫面上時，文章清單才可在區塊內捲動（見 ArticlesArchive）
+  const archiveDocked = ref(false)
 
   // ── 捲動：內容在 Panel 內往上移動 scrollLen（= 內容高 − 可視高），頁面捲動距離與之 1:1 ──
   let scrollLen = 0
@@ -93,6 +94,8 @@
         shell.value?.setProgress(p)
         sceneRef.value?.setProgress(p)
         updateSection(p)
+        const archiveTop = archive.value?.root?.offsetTop
+        archiveDocked.value = archiveTop !== undefined && p * scrollLen >= archiveTop - 2
       }
     })
     tl.fromTo(flow.value, { y: 0 }, { y: () => -scrollLen, ease: 'none', duration: 1 })
@@ -114,6 +117,8 @@
     chapterEls.value.forEach((el, i) => {
       if (el && el.offsetTop <= line) current = chapters[i]!.key
     })
+    const archiveEl = archive.value?.root
+    if (archiveEl && archiveEl.offsetTop <= line) current = 'archive'
     section.value = current
   }
 
@@ -126,9 +131,16 @@
   }
   const goTo = (key: SectionKey) => {
     if (key === 'intro') return scrollToOffset(0)
+    if (key === 'archive') return scrollToOffset(archive.value?.root?.offsetTop ?? scrollLen)
     const index = chapters.findIndex((chapter) => chapter.key === key)
     const el = chapterEls.value[index]
     if (el) scrollToOffset(el.offsetTop)
+  }
+
+  // 各分類的「View all」：Archive 篩選該分類並捲過去
+  const viewAll = (key: string) => {
+    archive.value?.select(`c:${key}`)
+    goTo('archive')
   }
 
   // 各章大標捲入畫面時解碼一次
@@ -206,10 +218,13 @@
                       </button>
                     </li>
                   </ol>
-                  <!-- RSS 訂閱（server/routes/rss.xml.ts）；行動版此欄隱藏，入口改在結尾 -->
-                  <a href="/rss.xml" target="_blank" rel="noopener" class="link-hover mt-4 inline-block"
-                    ><span>Subscribe · RSS ↗</span></a
-                  >
+                  <!-- Archive（頁尾的文章總覽）與 RSS 訂閱（server/routes/rss.xml.ts）；行動版此欄隱藏，入口改在結尾 -->
+                  <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1">
+                    <button type="button" class="link-hover" @click="goTo('archive')">
+                      <span>Search all articles ↓</span>
+                    </button>
+                    <a href="/rss.xml" target="_blank" rel="noopener" class="link-hover"><span>RSS ↗</span></a>
+                  </div>
                 </div>
               </div>
               <p class="hero-hint dot-caption">Scroll to explore</p>
@@ -263,7 +278,11 @@
               <!-- 文章列表：右半部 -->
               <div class="ch-list grid">
                 <ol class="ch-items p-line md:border-l-[0.5px]">
-                  <li v-for="article in chapter.articles" :key="article.title" class="ch-item p-line border-b-[0.5px]">
+                  <li
+                    v-for="article in chapter.articles.slice(0, CHAPTER_PREVIEW)"
+                    :key="article.title"
+                    class="ch-item p-line border-b-[0.5px]"
+                  >
                     <p class="item-meta">
                       <span class="item-status" :class="`is-${article.status}`" aria-hidden="true"
                         ><i></i><i></i><i></i
@@ -282,6 +301,12 @@
                       ><span>Read article →</span></NuxtLink
                     >
                     <p v-else class="item-soon">Coming soon</p>
+                  </li>
+                  <!-- 超過 CHAPTER_PREVIEW 篇：其餘到 Archive 查看 -->
+                  <li v-if="chapter.articles.length > CHAPTER_PREVIEW" class="ch-item ch-more p-line">
+                    <button type="button" class="link-hover" @click="viewAll(chapter.key)">
+                      <span>View all {{ pad(chapter.articles.length) }} in archive ↓</span>
+                    </button>
                   </li>
                 </ol>
               </div>
@@ -306,19 +331,8 @@
               </footer>
             </section>
 
-            <!-- ── 結尾 ── -->
-            <section class="outro flex flex-col justify-between">
-              <p class="dot-caption"><i></i>End of index</p>
-              <div>
-                <h2 class="outro-title">{{ OUTRO.title }}</h2>
-                <p class="outro-text">{{ OUTRO.text }}</p>
-              </div>
-              <div class="flex items-center justify-between gap-4">
-                <NuxtLink to="/gallery" class="link-hover"><span>Gallery →</span></NuxtLink>
-                <a href="/rss.xml" target="_blank" rel="noopener" class="link-hover"><span>RSS ↗</span></a>
-                <button type="button" class="link-hover" @click="goTo('intro')"><span>Back to top ↑</span></button>
-              </div>
-            </section>
+            <!-- ── 結尾：文章總覽 ── -->
+            <ArticlesArchive ref="archive" :docked="archiveDocked" @focus="goTo('archive')" @top="goTo('intro')" />
           </div>
         </main>
       </PanelShell>
@@ -364,8 +378,7 @@
   .ch-head-main,
   .ch-head-side,
   .ch-item,
-  .ch-foot > div,
-  .outro {
+  .ch-foot > div {
     padding: 20px 16px;
 
     @media (min-width: 768px) {
@@ -629,25 +642,10 @@
     opacity: 0.85;
   }
 
-  /* ── 結尾 ── */
-  .outro {
-    gap: 40px;
-    min-height: var(--view-h, 80vh);
-  }
-
-  .outro-title {
-    font-size: clamp(48px, 9vw, 160px);
-    font-weight: 700;
-    line-height: 0.9;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-  }
-
-  .outro-text {
-    max-width: 28rem;
-    margin-top: 20px;
-    font-size: 14px;
-    line-height: 1.6;
+  /* 「View all」：接在最後一篇的分隔線下方，內距較小 */
+  .ch-item.ch-more {
+    padding-top: 16px;
+    padding-bottom: 16px;
   }
 
   /* 文字連結：hover 時白底由左往右刷入、文字反黑（同側選單） */

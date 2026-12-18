@@ -22,7 +22,7 @@ export default withNuxt(
     //   - 程式碼區塊：utils/highlight 先跳脫原始碼再加上高亮標籤
     files: [
       'app/components/{Panel,SkillsBoard,WorksBoard,ContactBoard,StageHud}.vue',
-      'app/components/{GalleryPosts,GalleryWorks,GalleryWorkCard}.vue',
+      'app/components/{GalleryPosts,GalleryWorks,GalleryWorkCard,ArticlesArchive}.vue',
       'app/components/article/{Blocks,CodeBlock}.vue',
       'app/components/article/demo/ScrambleText.vue',
       'app/pages/articles/*.vue',

@@ -94,11 +94,18 @@ export const STATUS_LABEL: Record<ArticleStatus, string> = {
   planned: 'Planned'
 }
 
-// 合併已發佈的文章（shared/posts/）到對應的分類最前面
+// 新的在前（同一天發佈時維持 POSTS 的順序）
+const newestFirst = () =>
+  postSummaries()
+    .map((post, order) => ({ post, order }))
+    .sort((a, b) => b.post.publishedAt.localeCompare(a.post.publishedAt) || a.order - b.order)
+    .map(({ post }) => post)
+
+// 合併已發佈的文章（shared/posts/）到對應的分類最前面（新的在前）
 export const ARTICLE_CHAPTERS: ArticleChapter[] = CHAPTERS.map((chapter) => ({
   ...chapter,
   articles: [
-    ...postSummaries()
+    ...newestFirst()
       .filter((post) => post.category === chapter.key)
       .map(
         (post): ArticleItem => ({
@@ -113,3 +120,36 @@ export const ARTICLE_CHAPTERS: ArticleChapter[] = CHAPTERS.map((chapter) => ({
     ...chapter.articles
   ]
 }))
+
+// 各分類在 Articles 頁只列出最新幾篇，其餘到頁尾的文章總覽（Archive）搜尋或篩選
+export const CHAPTER_PREVIEW = 3
+
+export interface ArchiveItem {
+  slug: string
+  title: string
+  excerpt: string
+  link: string
+  date: string // YYYY.MM.DD
+  readTime: string
+  category: { key: string; label: string }
+  series?: { key: string; title: string; part: number }
+  tags: string[]
+  search: string // 搜尋用：標題、摘要、標籤、分類與系列名稱（小寫）
+}
+
+// 文章總覽：所有已發佈的文章，新的在前
+export const ARTICLE_ARCHIVE: ArchiveItem[] = newestFirst().map((post) => {
+  const label = CHAPTERS.find((chapter) => chapter.key === post.category)?.label ?? post.category
+  return {
+    slug: post.slug,
+    title: post.title,
+    excerpt: post.excerpt,
+    link: post.link,
+    date: formatDate(post.publishedAt),
+    readTime: post.readTime,
+    category: { key: post.category, label },
+    series: post.series,
+    tags: post.tags,
+    search: [post.title, post.excerpt, label, post.series?.title ?? '', ...post.tags].join(' ').toLowerCase()
+  }
+})
